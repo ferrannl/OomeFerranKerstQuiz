@@ -511,3 +511,18 @@ button:focus-visible,.player:focus-visible{outline:3px solid var(--accent2);outl
 #codeStage .codeKey{min-height:clamp(54px,8vh,72px);font-size:clamp(23px,3vw,30px)}
 #codeStage #nextBtn{width:100%;max-width:430px}
 @media(max-width:560px){#questionStage #answers{grid-template-columns:1fr}.quizTopRow{margin-bottom:10px}.stagePanel{padding:16px}}
+
+/* Ferran-code flow: explicit display states are controlled by app.js. */
+#codeStage #nextBtn { display: none; width: 100%; max-width: 430px; margin: 18px auto 0; }
+#codeStage .codeGate { max-width: 430px; margin: 0 auto; }
+#codeStage .codeKey { min-height: 58px; touch-action: manipulation; }
+#codeStage .codeKey:focus-visible, #codeStage #nextBtn:focus-visible { outline: 4px solid #f5d477; outline-offset: 3px; }
+#codeStage #nextBtn:not(:disabled) { opacity: 1 !important; pointer-events: auto !important; cursor: pointer; }
+
+
+/* Antwoord bevestigen: een grote, duidelijke keuze vóór het vastleggen. */
+#confirmStage .feedbackHead{font-size:clamp(26px,4vw,36px);font-weight:900;color:var(--accent2)}
+.chosenAnswerText{display:block;width:fit-content;max-width:100%;margin:12px auto!important;padding:14px 24px;border:2px solid #d5ad54;border-radius:16px;background:rgba(213,173,84,.14);font-size:clamp(24px,4vw,34px);font-weight:900}
+.confirmActions{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;margin:20px auto 0}
+.confirmActions button{width:100%;white-space:normal}
+.reviewMeta{line-height:1.45}
