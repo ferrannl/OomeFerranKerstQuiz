@@ -199,12 +199,9 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function speakQuestionAndAnswers(q) {
-    const letters = ['A', 'B', 'C', 'D'];
-    const optionsText = (q.antwoorden || [])
-      .map((ans, idx) => `Optie ${letters[idx] || idx + 1}: ${ans}`)
-      .join('. ');
-    const fullText = optionsText ? `${q.vraag}. ${optionsText}` : q.vraag;
+function speakQuestionAndAnswers(q) {
+    const answersText = (q.antwoorden || []).join('. ');
+    const fullText = answersText ? `${q.vraag}. ${answersText}` : q.vraag;
     speak(fullText);
   }
 
