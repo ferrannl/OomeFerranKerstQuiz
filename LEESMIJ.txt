@@ -1,0 +1,16 @@
+OOME FERRAN KERSTQUIZ
+
+Uitpakken en openen:
+1. Pak alle bestanden uit in één map.
+2. Laat de bestaande afbeeldingen (fam.jpg, xmas.gif, kaj.gif, luuk.gif, ilonka.gif, carmen.gif en ferran.gif) in dezelfde map staan.
+3. Open index.html in een moderne browser.
+
+Nieuwe bediening:
+- Vraag, afbeelding en antwoordopties staan samen op één scherm.
+- Na een antwoord verschijnt een apart uitslagscherm.
+- Met de knop 'FERRAN, WIJ ZIJN KLAAR!' ga je naar een apart code-scherm.
+- De kinderen voeren daar de tweecijferige code in met het ingebouwde cijferpaneel.
+- Na de juiste code wordt 'VOLGENDE VRAAG' actief.
+- Er is niet meer nodig om omlaag te scrollen om de code te vinden.
+
+Bewaar Ferran_geheim_codebriefje.txt apart en buiten zicht van de kinderen.
