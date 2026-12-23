@@ -26,8 +26,13 @@
     const value = T[el.dataset.text];
     if (value) el.textContent = value;
   });
-  $('introPhoto').src = IMAGES.intro;
-  $('resultPhoto').src = IMAGES.result;
+
+  const introPhoto = $('introPhoto');
+  if (introPhoto) {
+    introPhoto.removeAttribute('src');
+    introPhoto.style.display = 'none';
+  }
+  if ($('resultPhoto')) $('resultPhoto').src = IMAGES.result;
 
   ['❄️', '❅', '❆'].forEach(icon => {
     for (let i = 0; i < 5; i++) {
@@ -194,6 +199,15 @@
     window.speechSynthesis.speak(utterance);
   }
 
+  function speakQuestionAndAnswers(q) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const optionsText = (q.antwoorden || [])
+      .map((ans, idx) => `Optie ${letters[idx] || idx + 1}: ${ans}`)
+      .join('. ');
+    const fullText = optionsText ? `${q.vraag}. ${optionsText}` : q.vraag;
+    speak(fullText);
+  }
+
   function renderPlayers() {
     $('players').innerHTML = '';
     PLAYERS.forEach(p => {
@@ -249,7 +263,7 @@
     $('youName').textContent = player.name;
     ensureFerranSkipBar();
     showStage('question');
-    if (player.rules?.speak) speak(q.vraag);
+    if (player.rules?.speak) speakQuestionAndAnswers(q);
   }
 
   function chooseAnswer(index) {
@@ -415,7 +429,7 @@
     showView('quiz');
     renderQuestion();
   });
-  $('speakBtn').addEventListener('click', () => speak(currentQuestion().vraag));
+  $('speakBtn').addEventListener('click', () => speakQuestionAndAnswers(currentQuestion()));
   $('confirmYesBtn').addEventListener('click', confirmAnswer);
   $('confirmNoBtn').addEventListener('click', () => {
     if (phase !== 'confirm') return;
