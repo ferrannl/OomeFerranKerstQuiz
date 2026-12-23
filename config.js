@@ -1,6 +1,6 @@
 // =====================================================
 // config.js — Oome Ferran Kerstquiz 🎄
-// 20 vragen: 5 dieren, 5 landen/geografie, 5 games en 5 reken/puzzels.
+// Pas hier de teksten, spelers, afbeeldingen en vragen aan.
 // =====================================================
 
 const TEXTS = {
@@ -8,8 +8,8 @@ const TEXTS = {
   heading: "Oome Ferran Kerstquiz",
   whoAreYou: "Wie ben jij?",
   chooseNote: "Kies jezelf en start wanneer je klaar bent",
-  noRushNote: "Gezellig samen spelen — jong en oud kan meedoen!",
-  changeNote: "Je kunt je antwoord altijd nog aanpassen. (Niet vals spelen!)",
+  noRushNote: "Goed lezen en niet voorzeggen",
+  changeNote: "Je kunt je antwoord NIET meer aanpassen.",
   startBtn: "START DE KERSTQUIZ",
   backBtn: "Terug",
   nextBtn: "VOLGENDE",
@@ -24,10 +24,12 @@ const TEXTS = {
 };
 
 const IMAGES = {
-  intro: "fam.jpg",   // Familiefoto op het startscherm
-  result: "xmas.gif"  // Kerstafbeelding op het eindscherm
+  intro: "fam.jpg",
+  result: "xmas.gif"
 };
 
+// Deze instellingen zijn beschikbaar voor spelers. De huidige app gebruikt
+// speak; de overige instellingen zijn alvast behouden voor uitbreidingen.
 const DEFAULT_RULES = {
   mustAnswer: true,
   lockSeconds: 3,
@@ -48,158 +50,203 @@ const PLAYERS = [
 ];
 
 // =====================================================
-// 🎁 VRAGEN — precies 5 per categorie
+// ❓ VRAGEN
+// image: bestandsnaam; laat leeg ("") voor geen afbeelding.
+// correctIndex: 0 = eerste antwoord, 1 = tweede, enzovoort.
 // =====================================================
 const QUESTIONS = [
-  // 🐾 DIEREN (1–5)
   {
-    vraag: "Welk dier staat erom bekend dat het niet achteruit kan lopen?",
+    vraag: "Hoe oud is één Oma geworden?",
     image: "",
-    antwoorden: ["Kangoeroe", "Olifant", "Pinguïn", "Kameel"],
+    antwoorden: ["63", "64", "62", "46"],
+    correctIndex: 1,
+    uitleg: "Oma is 64 jaar geworden! 🎂"
+  },
+  {
+    vraag: "Welke sport doet één oma?",
+    image: "",
+    antwoorden: ["Dansen", "Zwemmen", "Fietsen", "Tennis"],
     correctIndex: 0,
-    uitleg: "Een kangoeroe kan niet makkelijk achteruit bewegen. Daarom staat hij ook op het Australische wapen!"
+    uitleg: "Oma houdt van dansen! 💃"
   },
   {
-    vraag: "Welk dier heeft acht armen?",
+    vraag: "Wat voor werk doet oma?",
     image: "",
-    antwoorden: ["Inktvis", "Krab", "Dolfijn", "Zeester"],
+    antwoorden: ["Niets", "Achter de kassa", "Tandartsassistente", "Schoonmaakster"],
+    correctIndex: 2,
+    uitleg: "Oma is tandartsassistente."
+  },
+  {
+    vraag: "Een hiervan kan niet met één lijn getekend worden. Welke is het?",
+    image: "vraag5.png",
+    antwoorden: ["A", "B", "C", "D"],
+    correctIndex: 2,
+    uitleg: "Probeer maar!"
+  },
+  {
+    vraag: "Wat is de waarde van de banaan?",
+    image: "fruit2.jpg",
+    antwoorden: ["5", "6", "7", "8"],
+    correctIndex: 2,
+    uitleg: "Druiven zijn 22. 22 − 15 = 7, dus de banaan is 7."
+  },
+  {
+    vraag: "Wat is het juiste antwoord?",
+    image: "fruit1.jpg",
+    antwoorden: ["18", "19", "20", "21"],
+    correctIndex: 2,
+    uitleg: "Uit de sommen volgt: sinaasappel = 9 en ananas = 11. Samen is dat 20."
+  },
+  {
+    vraag: "Als je het bovenste bouwplaat dichtvouwt tot een kubus, welke van de onderstaande kubussen is dan juist?",
+    image: "vraag2.png",
+    antwoorden: ["Kubus A", "Kubus B", "Kubus C", "Kubus D"],
+    correctIndex: 1,
+    uitleg: "Kubus B is de juiste weergave wanneer je het net van de kubus correct dichtvouwt!"
+  },
+  {
+    vraag: "Welk dier staat bekend als de koning van de jungle?",
+    image: "",
+    antwoorden: ["Olifant", "Leeuw", "Tijger", "Giraffe"],
+    correctIndex: 1,
+    uitleg: "De leeuw wordt vaak de koning van de dieren genoemd. 🦁"
+  },
+  {
+    vraag: "Hoeveel poten heeft een insect?",
+    image: "",
+    antwoorden: ["4", "6", "8", "10"],
+    correctIndex: 1,
+    uitleg: "Insecten hebben zes poten. 🐜"
+  },
+  {
+    vraag: "Wat is het grootste landdier ter wereld?",
+    image: "",
+    antwoorden: ["Neushoorn", "Nijlpaard", "Gewone olifant", "Giraf"],
+    correctIndex: 2,
+    uitleg: "De olifant is het grootste dier dat op het land leeft. 🐘"
+  },
+  {
+    vraag: "Welk dier slaapt vaak ondersteboven?",
+    image: "",
+    antwoorden: ["Vleermuis", "Papegaai", "Eekhoorn", "Luiaard"],
     correctIndex: 0,
-    uitleg: "Een octopus heeft acht armen. In het Nederlands wordt hij ook wel een achtarmige inktvis genoemd."
+    uitleg: "Vleermuizen hangen ondersteboven aan hun poten. 🦇"
   },
   {
-    vraag: "Welk dier is het grootste landdier?",
+    vraag: "Bij welke sport gebruik je een shuttle?",
     image: "",
-    antwoorden: ["Neushoorn", "Afrikaanse olifant", "Nijlpaard", "Giraf"],
+    antwoorden: ["Tennis", "Badminton", "Squash", "Volleybal"],
     correctIndex: 1,
-    uitleg: "De Afrikaanse olifant is het grootste dier dat op het land leeft."
+    uitleg: "Bij badminton sla je met een racket een shuttle heen en weer. 🏸"
   },
   {
-    vraag: "Welk dier slaapt vaak hangend ondersteboven?",
-    image: "",
-    antwoorden: ["Vleermuis", "Eekhoorn", "Uil", "Wasbeer"],
-    correctIndex: 0,
-    uitleg: "Vleermuizen hangen vaak ondersteboven aan hun poten als ze rusten."
-  },
-  {
-    vraag: "Welk dier staat bekend om zijn zwart-witte strepen?",
-    image: "",
-    antwoorden: ["Panda", "Zebra", "Das", "Pinguïn"],
+    vraag: "Wat zijn dit?",
+    image: "takis.jpg",
+    antwoorden: ["Doritos", "Takis", "Cheetos", "Pringles"],
     correctIndex: 1,
-    uitleg: "Elke zebra heeft een eigen patroon van zwart-witte strepen — net als een vingerafdruk!"
+    uitleg: "Takis zijn pittige snacks. Oome Ferran wil ze al lang proberen."
   },
-
-  // 🌍 LANDEN & GEOGRAFIE (6–10)
   {
-    vraag: "Wat is de hoofdstad van Nederland?",
-    image: "",
-    antwoorden: ["Rotterdam", "Utrecht", "Amsterdam", "Den Haag"],
+    vraag: "Wat zijn dit?",
+    image: "knikkers.jpg",
+    antwoorden: ["Kauwgomballen", "IJsballetjes", "Knikkers", "Kralen"],
     correctIndex: 2,
-    uitleg: "Amsterdam is de hoofdstad. De regering en het parlement zitten in Den Haag."
+    uitleg: "Klassiek speelgoed, (helaas) nooit meer terug in de trend gekomen."
   },
   {
-    vraag: "In welk land staat de Eiffeltoren?",
-    image: "",
-    antwoorden: ["Italië", "Frankrijk", "Spanje", "Duitsland"],
-    correctIndex: 1,
-    uitleg: "De Eiffeltoren staat in Parijs, de hoofdstad van Frankrijk."
+    vraag: "Wat is dit?",
+    image: "fidgetspinner.jpg",
+    antwoorden: ["Slinky", "Voetbal", "Draaiketting", "Fidget spinner"],
+    correctIndex: 3,
+    uitleg: "Fidget spinners waren ineens overal."
   },
   {
-    vraag: "Welk land heeft de vorm van een laars?",
+    vraag: "Hoeveel nullen heeft een miljoen?",
     image: "",
-    antwoorden: ["Griekenland", "Portugal", "Italië", "Noorwegen"],
+    antwoorden: ["4", "5", "6", "7"],
     correctIndex: 2,
-    uitleg: "Italië lijkt op een laars die tegen een voetbal schopt — Sicilië lijkt het balletje!"
+    uitleg: "Een miljoen schrijf je als 1.000.000. 🔢"
   },
   {
-    vraag: "Op welk continent ligt Egypte?",
-    image: "",
-    antwoorden: ["Azië", "Zuid-Amerika", "Afrika", "Europa"],
+    vraag: "Wat gebeurt er bij buitenspel?",
+    image: "buitenspel.jpg",
+    antwoorden: ["Vrije trap", "Inworp", "Spel wordt afgefloten", "Penalty"],
     correctIndex: 2,
-    uitleg: "Het grootste deel van Egypte ligt in Noord-Afrika."
+    uitleg: "Bij buitenspel fluit de scheidsrechter het spel af. En wat gebeurt er dan...?"
   },
   {
-    vraag: "Welke oceaan ligt tussen Europa en Amerika?",
-    image: "",
-    antwoorden: ["Indische Oceaan", "Atlantische Oceaan", "Stille Oceaan", "Noordelijke IJszee"],
-    correctIndex: 1,
-    uitleg: "De Atlantische Oceaan ligt tussen onder andere Europa en Noord-Amerika."
-  },
-
-  // 🎮 COMPUTERSPELLEN & KARAKTERS (11–15)
-  {
-    vraag: "Hoe heet de loodgieter met de rode pet uit de Nintendo-spellen?",
-    image: "",
-    antwoorden: ["Sonic", "Mario", "Luigi", "Kirby"],
-    correctIndex: 1,
-    uitleg: "Mario is een van de bekendste gamepersonages. Zijn broer heet Luigi."
-  },
-  {
-    vraag: "Welk blokkerig spel draait om bouwen en overleven?",
-    image: "",
-    antwoorden: ["Minecraft", "Tetris", "FIFA", "Mario Kart"],
-    correctIndex: 0,
-    uitleg: "In Minecraft bouw je met blokken, verzamel je spullen en kun je op avontuur gaan."
-  },
-  {
-    vraag: "Welk blauw gamepersonage staat bekend om zijn supersnelle rennen?",
-    image: "",
-    antwoorden: ["Pikachu", "Sonic", "Yoshi", "Donkey Kong"],
-    correctIndex: 1,
-    uitleg: "Sonic the Hedgehog is de razendsnelle blauwe egel van SEGA."
-  },
-  {
-    vraag: "Hoe heet het gele figuurtje dat bolletjes eet in een doolhof?",
-    image: "",
-    antwoorden: ["Pac-Man", "Kirby", "Wario", "Creeper"],
-    correctIndex: 0,
-    uitleg: "Pac-Man eet puntjes in een doolhof en probeert de spoken te ontwijken."
-  },
-  {
-    vraag: "Welke Pokémon is geel en kan elektrische schokken geven?",
-    image: "",
-    antwoorden: ["Charmander", "Squirtle", "Pikachu", "Bulbasaur"],
+    vraag: "Welke voetbalclub is dit?",
+    image: "fcutrecht.jpg",
+    antwoorden: ["FC Groningen", "Real Madrid", "FC Utrecht", "FC Barcelona"],
     correctIndex: 2,
-    uitleg: "Pikachu is een elektrische Pokémon en herkenbaar aan zijn rode wangetjes."
+    uitleg: "Dit is FC UUUUUUUUUUtrecht! 😄"
   },
-
-  // 🧩 REKENEN & PUZZELS (16–20)
   {
-    vraag: "Je hebt 3 kerstbomen met aan elke boom 4 ballen. Hoeveel kerstballen zijn dat samen?",
+    vraag: "Wie is dit?",
+    image: "creeper.jpg",
+    antwoorden: ["Mario", "Sonic", "Pikachu", "Creeper"],
+    correctIndex: 3,
+    uitleg: "Dit is een Creeper uit Minecraft. Pas op… 💥 Hij explodeert!"
+  },
+  {
+    vraag: "Hoe heet de sneeuwpop uit Frozen?",
     image: "",
-    antwoorden: ["7", "10", "12", "14"],
+    antwoorden: ["Sven", "Kristoff", "Olaf", "Hans"],
     correctIndex: 2,
-    uitleg: "3 bomen × 4 ballen = 12 kerstballen."
+    uitleg: "Olaf droomt ervan om in de zomer te leven. ☃️"
   },
   {
-    vraag: "Wat is de helft van 50?",
+    vraag: "Welke kleur heeft het bekende Nintendo-personage Luigi?",
     image: "",
-    antwoorden: ["20", "25", "30", "15"],
-    correctIndex: 1,
-    uitleg: "50 gedeeld door 2 is 25."
-  },
-  {
-    vraag: "Een kerstman heeft 10 cadeautjes. Hij geeft er 3 weg. Hoeveel houdt hij over?",
-    image: "",
-    antwoorden: ["6", "7", "8", "13"],
-    correctIndex: 1,
-    uitleg: "10 − 3 = 7 cadeautjes."
-  },
-  {
-    vraag: "Welk getal komt hierna: 2, 4, 6, 8, ...?",
-    image: "",
-    antwoorden: ["9", "10", "11", "12"],
-    correctIndex: 1,
-    uitleg: "Er komt steeds 2 bij. Na 8 komt dus 10."
-  },
-  {
-    vraag: "Vader Kerst heeft 4 zakken met in elke zak 5 cadeautjes. Hoeveel cadeautjes zijn dat?",
-    image: "",
-    antwoorden: ["9", "15", "20", "25"],
+    antwoorden: ["Rood", "Blauw", "Groen", "Geel"],
     correctIndex: 2,
-    uitleg: "4 zakken × 5 cadeautjes = 20 cadeautjes. Ho ho ho!"
+    uitleg: "Luigi draagt meestal groen en is de broer van Mario. 🎮"
+  },
+  {
+    vraag: "Wie is dit?",
+    image: "haai.jpg",
+    antwoorden: ["Reagea Shark", "Sharktale", "Tralalero tralala", "Jaws"],
+    correctIndex: 2,
+    uitleg: "Dit is ‘Tralalero tralala’ — ook zo’n bekende meme/AI-afbeelding."
+  },
+  {
+    vraag: "Welke kleur krijg je als je blauw en geel mengt?",
+    image: "",
+    antwoorden: ["Paars", "Groen", "Oranje", "Bruin"],
+    correctIndex: 1,
+    uitleg: "Blauw en geel samen maken groen. 🎨"
+  },
+  {
+    vraag: "In welke film speelde hij?",
+    image: "zac.jpg",
+    antwoorden: ["Harry Potter", "High School Musical", "Gooise Vrouwen", "Camp Rock"],
+    correctIndex: 1,
+    uitleg: "Mama Carmen wil deze films graag kijken. Zac Efron werd mega bekend door High School Musical."
+  },
+  {
+    vraag: "In welke film speelde hij?",
+    image: "david.jpg",
+    antwoorden: ["Dukes of Hazzard", "Flodder", "The Godfather", "SpongeBob SquarePants"],
+    correctIndex: 3,
+    uitleg: "In de eerste SpongeBob-film komt David Hasselhoff (als zichzelf) te hulp."
+  },
+  {
+    vraag: "Wat is de officiële hoofdstad van Nederland?",
+    image: "",
+    antwoorden: ["Rotterdam", "Den Haag", "Utrecht", "Amsterdam"],
+    correctIndex: 3,
+    uitleg: "Amsterdam is de hoofdstad van Nederland, hoewel de regering in Den Haag zit. 🇳🇱"
   }
 ];
 
+// Eén geheime tweecijferige code per vraag (26 vragen = 26 codes).
+const FERRAN_CODES = [
+  "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",
+  "87", "31", "69", "14", "53", "96", "42", "78", "25", "61",
+  "33", "58", "72", "16", "90", "47"
+];
 
-// Geheime tweecijferige codes: één code per vraag, alleen op Ferrans spiekbriefje.
-const FERRAN_CODES = ["27", "84", "19", "63", "45", "92", "38", "71", "56", "24", "87", "31", "69", "14", "53", "96", "42", "78", "25", "61"];
+// Controleer direct of de code-lijst en vragenlijst even lang zijn.
+if (FERRAN_CODES.length !== QUESTIONS.length) {
+  throw new Error(`Configuratiefout: ${QUESTIONS.length} vragen, maar ${FERRAN_CODES.length} geheime codes.`);
+}

@@ -76,15 +76,17 @@ body{
   opacity:.85;
 }
 
-/* FAMILIEFOTO */
+/* FAMILIEFOTO — breder en zonder afsnijden */
 .familyHero{
-  max-width: 620px;
+  max-width: 900px;
   margin: 0 auto 22px;
 }
 .familyPhoto{
-  width: min(520px, 92%);
-  max-height: 340px;
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  height: auto;
+  object-fit: contain;
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.14);
   box-shadow: 0 10px 28px rgba(0,0,0,0.30);
