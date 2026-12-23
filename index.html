@@ -58,6 +58,20 @@
           </div>
         </div>
 
+        <div class="panel stagePanel hidden" id="confirmStage">
+          <div class="stageEmoji">🤔</div>
+          <div class="feedbackHead">Even controleren!</div>
+          <div class="feedbackBody" style="margin:18px auto;max-width:620px">
+            <p>Je hebt gekozen voor:</p>
+            <p id="chosenAnswerText" class="chosenAnswerText"></p>
+            <p>Weet je zeker dat dit jouw antwoord is?</p>
+          </div>
+          <div class="confirmActions">
+            <button class="btnPrimary bigBtn" id="confirmYesBtn">JA, DIT IS MIJN ANTWOORD</button>
+            <button class="btnGhost bigBtn" id="confirmNoBtn">NEE, IK WIL ANDERS KIEZEN</button>
+          </div>
+        </div>
+
         <div class="panel stagePanel hidden" id="feedbackStage">
           <div class="stageEmoji">🎄</div>
           <div class="feedback" id="feedback">

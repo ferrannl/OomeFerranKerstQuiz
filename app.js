@@ -1,353 +1,284 @@
-// app.js — alleen de werking van de quiz. Aanpassen doe je in config.js.
+/* Oome Ferran Kerstquiz — eenvoudige, opnieuw opgebouwde bediening. */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const T = TEXTS;
+  const views = { player: $('playerView'), quiz: $('quizView'), result: $('resultView') };
+  const stages = { question: $('questionStage'), confirm: $('confirmStage'), feedback: $('feedbackStage'), code: $('codeStage') };
 
-const $ = (id) => document.getElementById(id);
-const T = TEXTS;
-const views = { player: $("playerView"), quiz: $("quizView"), result: $("resultView") };
+  let player = null;
+  let questionIndex = 0;
+  let answers = [];
+  let phase = 'question';
+  let codeInput = '';
+  let pendingAnswerIndex = null;
+  let codeApproved = false;
+  let started = false;
+  let fadeTimer = null;
 
-// ---------- Teksten, plaatjes en vallende sneeuw ----------
-document.title = T.pageTitle;
-document.querySelectorAll("[data-text]").forEach(el => { if (T[el.dataset.text]) el.textContent = T[el.dataset.text]; });
-$("introPhoto").src = IMAGES.intro;
-$("resultPhoto").src = IMAGES.result;
+  document.title = T.pageTitle;
+  document.querySelectorAll('[data-text]').forEach(el => {
+    const value = T[el.dataset.text];
+    if (value) el.textContent = value;
+  });
+  $('introPhoto').src = IMAGES.intro;
+  $('resultPhoto').src = IMAGES.result;
 
-["❄️", "❅", "❆"].forEach((icon, k) => {
-  for (let i = 0; i < 5; i++) {
-    const leaf = document.createElement("span");
-    leaf.className = "leaf";
-    leaf.textContent = icon;
-    leaf.style.cssText = `left:${Math.random() * 100}%;font-size:${18 + Math.random() * 16}px;` +
-      `animation-duration:${14 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s`;
-    $("leaves").appendChild(leaf);
+  ['❄️', '❅', '❆'].forEach(icon => {
+    for (let i = 0; i < 5; i++) {
+      const snow = document.createElement('span');
+      snow.className = 'leaf';
+      snow.textContent = icon;
+      snow.style.cssText = `left:${Math.random()*100}%;font-size:${18+Math.random()*16}px;animation-duration:${14+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;
+      $('leaves').appendChild(snow);
+    }
+  });
+
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+  const showView = name => {
+    Object.values(views).forEach(v => v.classList.remove('active'));
+    views[name].classList.add('active');
+    scrollTop();
+  };
+  const showStage = name => {
+    Object.entries(stages).forEach(([key, el]) => el.classList.toggle('hidden', key !== name));
+    phase = name;
+    scrollTop();
+  };
+  const currentQuestion = () => QUESTIONS[questionIndex];
+  const currentAnswer = () => answers[questionIndex];
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'nl-NL';
+    utterance.rate = 0.9;
+    const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('nl'));
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
   }
-});
 
-// ---------- Hulpfuncties ----------
-function show(name) {
-  Object.values(views).forEach(v => v.classList.remove("active"));
-  views[name].classList.add("active");
-}
-const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
-const stillPhoto = (p = "") => p.replace(/\.(gif|webp|png|jpeg|jpg)$/i, ".jpg");
+  function renderPlayers() {
+    $('players').innerHTML = '';
+    PLAYERS.forEach(p => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'player';
+      const img = document.createElement('img');
+      img.src = p.photo; img.alt = '';
+      const name = document.createElement('span'); name.textContent = p.name;
+      el.append(img, name);
+      el.addEventListener('click', () => {
+        player = p;
+        [...$('players').children].forEach(child => child.classList.toggle('selected', child === el));
+        $('startBtn').disabled = false;
+      });
+      $('players').appendChild(el);
+    });
+  }
 
-// Regels met "- " worden een opsomming, lege regels scheiden alinea's
-function fmt(text = "") {
-  let out = "", list = false;
-  for (const raw of text.split("\n")) {
-    const l = raw.trim();
-    if (l.startsWith("- ")) {
-      if (!list) { out += "<ul>"; list = true; }
-      out += `<li>${l.slice(2)}</li>`;
+  function renderQuestion() {
+    const q = currentQuestion();
+    $('stats').textContent = `Vraag ${questionIndex + 1} / ${QUESTIONS.length}`;
+    $('qNr').textContent = `Vraag ${questionIndex + 1}`;
+    $('qText').textContent = q.vraag;
+    const img = $('qImg');
+    clearTimeout(fadeTimer);
+    img.onload = null;
+    img.style.transition = 'none';
+    img.style.display = q.image ? '' : 'none';
+    img.alt = q.vraag;
+    img.style.opacity = '1';
+    if (q.image) {
+      img.style.opacity = '0';
+      img.onload = () => { fadeTimer = setTimeout(() => { img.style.transition = 'opacity 1.2s linear'; img.style.opacity = '1'; }, 50); };
+      img.src = q.image;
+      if (img.complete && img.naturalWidth) img.onload();
+    } else img.removeAttribute('src');
+
+    $('answers').innerHTML = '';
+    q.antwoorden.forEach((answer, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'answerBtn';
+      button.textContent = answer;
+      button.addEventListener('click', () => chooseAnswer(i));
+      $('answers').appendChild(button);
+    });
+    $('youImg').src = player.photo;
+    $('youName').textContent = player.name;
+    showStage('question');
+    if (player.rules?.speak) speak(q.vraag);
+  }
+
+  function chooseAnswer(index) {
+    if (phase !== 'question') return;
+    pendingAnswerIndex = index;
+    $('chosenAnswerText').textContent = currentQuestion().antwoorden[index];
+    showStage('confirm');
+  }
+
+  function confirmAnswer() {
+    if (phase !== 'confirm' || pendingAnswerIndex === null) return;
+    const q = currentQuestion();
+    const pickedIndex = pendingAnswerIndex;
+    const correct = pickedIndex === q.correctIndex;
+    answers[questionIndex] = { pickedIndex, correct };
+    [...$('answers').children].forEach((button, i) => {
+      button.disabled = true;
+      if (i === q.correctIndex) button.classList.add('correct');
+      else if (i === pickedIndex) button.classList.add('wrong');
+    });
+    $('feedbackHead').textContent = correct ? T.correct : T.wrong;
+    $('feedbackHead').className = 'feedbackHead ' + (correct ? 'good' : 'bad');
+    const picked = q.antwoorden[pickedIndex];
+    const right = q.antwoorden[q.correctIndex];
+    $('feedbackBody').replaceChildren();
+    const yourLine = document.createElement('p');
+    const yourStrong = document.createElement('b'); yourStrong.textContent = 'Jij zei: ';
+    yourLine.append(yourStrong, document.createTextNode(picked));
+    const correctLine = document.createElement('p');
+    const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
+    correctLine.append(correctStrong, document.createTextNode(right));
+    $('feedbackBody').append(yourLine, correctLine);
+    if (q.uitleg) {
+      const explanationLabel = document.createElement('p');
+      const explanationStrong = document.createElement('b'); explanationStrong.textContent = T.explanationLabel;
+      explanationLabel.appendChild(explanationStrong);
+      const explanation = document.createElement('p'); explanation.textContent = q.uitleg;
+      $('feedbackBody').append(explanationLabel, explanation);
+    }
+    pendingAnswerIndex = null;
+    showStage('feedback');
+  }
+
+  function renderCodePad() {
+    $('codeDots').textContent = codeInput.length === 0 ? '○ ○' : codeInput.length === 1 ? '● ○' : '● ●';
+    const pad = $('codePad');
+    pad.innerHTML = '';
+    [1,2,3,4,5,6,7,8,9,'clear',0,'back'].forEach(value => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'codeKey' + (typeof value === 'string' ? ' codeUtility' : '');
+      button.textContent = value === 'clear' ? 'WIS' : value === 'back' ? '⌫' : String(value);
+      button.addEventListener('click', () => {
+        if (phase !== 'code') return;
+        if (value === 'clear') codeInput = '';
+        else if (value === 'back') codeInput = codeInput.slice(0, -1);
+        else if (codeInput.length < 2) codeInput += String(value);
+        $('codeMessage').textContent = '';
+        renderCodeDotsOnly();
+        if (codeInput.length === 2) checkCode();
+      });
+      pad.appendChild(button);
+    });
+  }
+  function renderCodeDotsOnly() {
+    $('codeDots').textContent = codeInput.length === 0 ? '○ ○' : codeInput.length === 1 ? '● ○' : '● ●';
+  }
+  // Houd de doorgaan-knop standaard echt uit de layout (CSS button-regels overschrijven soms [hidden]).
+  $('nextBtn').style.display = 'none';
+
+  function checkCode() {
+    if (codeApproved) return;
+    const expected = String(FERRAN_CODES[questionIndex]);
+    if (codeInput === expected) {
+      codeApproved = true;
+      $('codeMessage').textContent = '✅ Code goed! Ferran geeft toestemming.';
+      $('nextBtn').hidden = false;
+      $('nextBtn').style.display = 'inline-flex';
+      $('nextBtn').disabled = false;
+      $('nextBtn').classList.remove('ghosted');
+      $('nextBtn').style.pointerEvents = 'auto';
+      $('nextBtn').style.opacity = '1';
     } else {
-      if (list) { out += "</ul>"; list = false; }
-      if (l) out += `<p>${l}</p>`;
+      $('codeMessage').textContent = '❌ Helaas! Vraag Ferran nog eens.';
+      codeInput = '';
+      renderCodeDotsOnly();
     }
   }
-  return out + (list ? "</ul>" : "");
-}
 
-// ---------- State ----------
-let player = null, idx = 0, state = [], started = false;
-let lockTimer = null, fadeTimer = null;
-const rules = () => ({ ...DEFAULT_RULES, ...(player?.rules || {}) });
+  $('startBtn').addEventListener('click', () => {
+    if (!player) return;
+    questionIndex = 0;
+    answers = Array(QUESTIONS.length).fill(null);
+    started = true;
+    showView('quiz');
+    renderQuestion();
+  });
+  $('speakBtn').addEventListener('click', () => speak(currentQuestion().vraag));
+  $('confirmYesBtn').addEventListener('click', confirmAnswer);
+  $('confirmNoBtn').addEventListener('click', () => {
+    if (phase !== 'confirm') return;
+    pendingAnswerIndex = null;
+    showStage('question');
+  });
+  $('showCodeBtn').addEventListener('click', () => {
+    codeInput = '';
+    codeApproved = false;
+    $('codeMessage').textContent = 'Wachten op de geheime code van Ferran…';
+    $('nextBtn').hidden = true;
+    $('nextBtn').style.display = 'none';
+    $('nextBtn').disabled = true;
+    $('nextBtn').classList.add('ghosted');
+    renderCodePad();
+    showStage('code');
+  });
+  $('nextBtn').addEventListener('click', () => {
+    // De knop wordt pas zichtbaar en klikbaar na checkCode() met een juiste code.
+    if (phase !== 'code' || !codeApproved) return;
+    if (questionIndex < QUESTIONS.length - 1) {
+      questionIndex++;
+      renderQuestion();
+    } else showResult();
+  });
 
-window.addEventListener("beforeunload", (e) => {
-  if (started) { e.preventDefault(); e.returnValue = ""; }
-});
-
-// ---------- Speler kiezen ----------
-PLAYERS.forEach(p => {
-  const el = document.createElement("div");
-  el.className = "player";
-  el.tabIndex = 0;
-  el.innerHTML = `<img src="${p.photo}" alt=""><span>${p.name}</span>`;
-  const pick = () => {
-    player = p;
-    [...$("players").children].forEach(c => c.classList.remove("selected"));
-    el.classList.add("selected");
-    $("startBtn").disabled = false;
-  };
-  el.onclick = pick;
-  el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
-  $("players").appendChild(el);
-});
-
-$("startBtn").onclick = () => {
-  started = true;
-  idx = 0;
-  state = QUESTIONS.map(() => ({ answered: false, pickedIndex: null, correct: false, readyAt: 0, codeUnlocked: false, codeEntry: "" }));
-  $("youImg").src = stillPhoto(player.photo);
-  $("youName").textContent = player.name;
-  show("quiz");
-  renderQuestion();
-  scrollToTop();
-};
-
-// ---------- Afbeelding laten verschijnen ----------
-function startFade(img) {
-  clearTimeout(fadeTimer);
-  const r = rules();
-  img.style.transition = "none";
-  img.style.opacity = r.fadeImage ? "0" : "1";
-  if (!r.fadeImage) return;
-  void img.offsetWidth;
-  const begin = () => {
-    fadeTimer = setTimeout(() => {
-      img.style.transition = `opacity ${r.fadeSeconds}s linear`;
-      img.style.opacity = "1";
-    }, r.fadeDelaySeconds * 1000);
-  };
-  if (img.complete) begin(); else img.onload = begin;
-}
-
-// ---------- Volgende-knop (wachttijd) ----------
-function updateNext() {
-  clearInterval(lockTimer);
-  const r = rules(), s = state[idx];
-  const label = idx === QUESTIONS.length - 1 ? T.resultBtn : T.nextBtn;
-  const paint = (locked, secs) => {
-    $("nextBtn").disabled = locked;
-    $("nextBtn").classList.toggle("ghosted", locked);
-    $("nextBtn").style.display = locked && r.hideNextWhileLocked ? "none" : "";
-    $("nextBtn").textContent = locked && secs ? `${label} (${secs})` : label;
-  };
-  if (!s.answered || !s.codeUnlocked) return paint(true);
-  const tick = () => {
-    const left = Math.ceil((s.readyAt - Date.now()) / 1000);
-    if (left <= 0) { clearInterval(lockTimer); paint(false); } else paint(true, left);
-  };
-  tick();
-  lockTimer = setInterval(tick, 250);
-}
-
-// ---------- Vraag tonen ----------
-function renderQuestion() {
-  const q = QUESTIONS[idx], s = state[idx];
-  $("questionStage").classList.remove("hidden");
-  $("feedbackStage").classList.add("hidden");
-  $("codeStage").classList.add("hidden");
-  const r = rules(); // Haalt de regels op van de gekozen speler
-
-  $("stats").textContent = `Vraag ${idx + 1} / ${QUESTIONS.length}`;
-  $("qNr").textContent = `Vraag ${idx + 1}`;
-  $("qText").textContent = q.vraag;
-
-  // 🔊 DIT IS DE BELANGRIJKE CONTROLE:
-  // Alleen automatisch voorlezen als de huidige speler (zoals Kaj of Luuk) 'speak: true' heeft!
-  if (r.speak) {
-    speakText(q.vraag);
+  function showResult() {
+    started = false;
+    const good = answers.filter(a => a?.correct).length;
+    const bad = answers.filter(a => a && !a.correct).length;
+    $('resultSummary').textContent = T.resultLine.replace('{name}', player.name).replace('{good}', good).replace('{bad}', bad);
+    $('dipGood').textContent = good;
+    $('dipBad').textContent = bad;
+    $('dipTotal').textContent = QUESTIONS.length;
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    $('diplomaMeta').textContent = `${player.name} • ${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    buildReview(false);
+    showView('result');
   }
 
-  const img = $("qImg");
-  img.onload = null;
-  img.style.display = q.image ? "" : "none";
-  img.alt = q.vraag;
-  img.src = q.image || "";
-  startFade(img);
-
-  $("answers").innerHTML = "";
-  q.antwoorden.forEach((txt, i) => {
-    const b = document.createElement("button");
-    b.className = "answerBtn";
-    b.textContent = txt;
-    b.onclick = () => pickAnswer(i);
-    $("answers").appendChild(b);
-  });
-
-  $("feedback").classList.add("hidden");
-  // Geen terugknop: zo kan niemand de codecontrole omzeilen.
-  $("backBtn").disabled = true;
-  if (s.answered) { paintAnswers(); showFeedback(); }
-  renderCodeGate();
-  updateNext();
-}
-
-function pickAnswer(i) {
-  const r = rules(), s = state[idx];
-  if (s.answered && !r.canChangeAnswer) return;
-  Object.assign(s, { answered: true, pickedIndex: i, correct: i === QUESTIONS[idx].correctIndex });
-  if (r.lockSeconds > 0 && !s.readyAt) s.readyAt = Date.now() + r.lockSeconds * 1000;
-  $("questionStage").classList.add("hidden");
-  $("feedbackStage").classList.remove("hidden");
-  $("codeStage").classList.add("hidden");
-  paintAnswers();
-  showFeedback();
-  renderCodeGate();
-  updateNext();
-}
-
-function renderCodeGate() {
-  const s = state[idx];
-  const gate = $("codeGate");
-  gate.classList.remove("hidden");
-  $("codeDots").textContent = s.codeEntry.length ? (s.codeEntry[0] ? "●" : "○") + " " + (s.codeEntry[1] ? "●" : "○") : "○ ○";
-  $("codeMessage").textContent = s.codeUnlocked ? "Code goedgekeurd!" : "Wachten op de code van Ferran…";
-  const pad = $("codePad");
-  pad.innerHTML = "";
-  [1,2,3,4,5,6,7,8,9,"wissen",0,"←"].forEach(n => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "codeKey" + (typeof n === "string" ? " codeUtility" : "");
-    b.textContent = n === "wissen" ? "WIS" : n === "←" ? "⌫" : String(n);
-    b.onclick = () => {
-      if (n === "wissen") s.codeEntry = "";
-      else if (n === "←") s.codeEntry = s.codeEntry.slice(0, -1);
-      else if (s.codeEntry.length < 2) s.codeEntry += String(n);
-      $("codeMessage").textContent = "";
-      $("codeDots").textContent = (s.codeEntry[0] ? "●" : "○") + " " + (s.codeEntry[1] ? "●" : "○");
-      if (s.codeEntry.length === 2) {
-        if (s.codeEntry === FERRAN_CODES[idx]) {
-          s.codeUnlocked = true;
-          $("codeMessage").textContent = "✅ Helemaal goed! Ferran heeft toestemming gegeven.";
-          updateNext();
-          $("nextBtn").focus();
-        } else {
-          $("codeMessage").textContent = "❌ Dat is niet de juiste code. Vraag het aan Ferran!";
-          s.codeEntry = "";
-          $("codeDots").textContent = "○ ○";
-        }
-      }
-    };
-    pad.appendChild(b);
-  });
-}
-
-function paintAnswers() {
-  const q = QUESTIONS[idx], s = state[idx];
-  [...$("answers").children].forEach((b, i) => {
-    b.classList.toggle("correct", s.answered && i === q.correctIndex);
-    b.classList.toggle("wrong", s.answered && i === s.pickedIndex && i !== q.correctIndex);
-    b.disabled = s.answered && !rules().canChangeAnswer;
-  });
-}
-
-function showFeedback() {
-  const q = QUESTIONS[idx], s = state[idx];
-  $("feedback").classList.remove("hidden");
-  $("feedbackHead").textContent = s.correct ? T.correct : T.wrong;
-  $("feedbackHead").className = "feedbackHead " + (s.correct ? "good" : "bad");
-  $("feedbackBody").innerHTML =
-    `<p><b>${T.correctAnswerLabel}</b> ${q.antwoorden[q.correctIndex]}</p>` +
-    (q.uitleg ? `<p><b>${T.explanationLabel}</b></p>${fmt(q.uitleg)}` : "");
-}
-
-// De code staat op een eigen scherm; kinderen hoeven nooit te scrollen.
-$("showCodeBtn").onclick = () => {
-  $("feedbackStage").classList.add("hidden");
-  $("codeStage").classList.remove("hidden");
-  state[idx].codeEntry = "";
-  renderCodeGate();
-  updateNext();
-  scrollToTop();
-};
-
-// ---------- Navigatie ----------
-$("backBtn").onclick = () => {};
-$("nextBtn").onclick = () => {
-  if (!state[idx].answered || !state[idx].codeUnlocked) return;
-  if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); } else showResult();
-  scrollToTop();
-};
-
-// ---------- Resultaat ----------
-function showResult() {
-  clearInterval(lockTimer);
-  clearTimeout(fadeTimer);
-  started = false;
-  show("result");
-
-  const good = state.filter(s => s.correct).length;
-  const bad = state.filter(s => s.answered && !s.correct).length;
-  $("resultSummary").textContent = fill(T.resultLine, { name: player.name, good, bad });
-  $("dipGood").textContent = good;
-  $("dipBad").textContent = bad;
-  $("dipTotal").textContent = QUESTIONS.length;
-
-  const d = new Date(), p2 = (n) => String(n).padStart(2, "0");
-  $("diplomaMeta").textContent =
-    `${player.name} • ${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  buildReview(false);
-}
-
-function buildReview(onlyWrong) {
-  const list = $("reviewList");
-  list.innerHTML = "";
-  QUESTIONS.forEach((q, i) => {
-    const s = state[i];
-    if (onlyWrong && !(s.answered && !s.correct)) return;
-    const badge = !s.answered ? `<span class="badge">${T.unanswered}</span>`
-      : s.correct ? `<span class="badge good">${T.correct}</span>` : `<span class="badge bad">${T.wrong}</span>`;
-    const row = document.createElement("div");
-    row.className = "reviewRow";
-    row.innerHTML = `
-      <div class="reviewThumb">${q.image ? `<img src="${q.image}" alt="Vraag ${i + 1}">` : ""}</div>
-      <div class="reviewInfo">
-        <h4>${i + 1}. ${q.vraag}</h4>
-        <div class="reviewMeta">${badge}<span><b>${T.correctAnswerLabel}</b> ${q.antwoorden[q.correctIndex]}</span></div>
-        ${q.uitleg ? `<div class="smallNote" style="margin-top:8px">${fmt(q.uitleg)}</div>` : ""}
-      </div>`;
-    const thumb = row.querySelector("img");
-    if (thumb) thumb.onclick = () => openLightbox(thumb.src, thumb.alt);
-    list.appendChild(row);
-  });
-}
-
-$("showAllBtn").onclick = () => buildReview(false);
-$("showWrongBtn").onclick = () => buildReview(true);
-$("toTopBtn").onclick = scrollToTop;
-$("restartBtn").onclick = () => {
-  player = null;
-  $("startBtn").disabled = true;
-  [...$("players").children].forEach(c => c.classList.remove("selected"));
-  show("player");
-  scrollToTop();
-};
-
-// ---------- Lightbox ----------
-function openLightbox(src, alt) {
-  $("lightboxImg").src = src;
-  $("lightboxImg").alt = alt || "";
-  $("lightbox").classList.remove("hidden");
-}
-function closeLightbox() {
-  $("lightbox").classList.add("hidden");
-  $("lightboxImg").src = "";
-}
-$("lightbox").onclick = closeLightbox;
-$("lightboxClose").onclick = (e) => { e.stopPropagation(); closeLightbox(); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
-$("youImg").onclick = (e) => openLightbox(e.target.src, player?.name);
-$("resultPhoto").onclick = (e) => openLightbox(e.target.src, "");
-// ---------- Text-to-Speech (Langzamer Nederlands) ----------
-function speakText(text) {
-  if (!('speechSynthesis' in window)) return;
-
-  // Stop eventuele lopende spraak
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'nl-NL';
-  utterance.rate = 0.9; // 0.8 is langzamer dan normaal (1.0) voor betere verstaanbaarheid
-
-  // Probeer een Nederlandse stem te vinden
-  const voices = window.speechSynthesis.getVoices();
-  const dutchVoice = voices.find(v => v.lang.startsWith('nl'));
-  if (dutchVoice) {
-    utterance.voice = dutchVoice;
+  function buildReview(onlyWrong) {
+    const list = $('reviewList'); list.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const a = answers[i];
+      if (onlyWrong && (!a || a.correct)) return;
+      const row = document.createElement('div'); row.className = 'reviewRow';
+      const info = document.createElement('div'); info.className = 'reviewInfo';
+      const heading = document.createElement('h4'); heading.textContent = `${i+1}. ${q.vraag}`;
+      const meta = document.createElement('div'); meta.className = 'reviewMeta';
+      const badge = document.createElement('span'); badge.className = 'badge ' + (a?.correct ? 'good' : a ? 'bad' : ''); badge.textContent = a ? (a.correct ? T.correct : T.wrong) : T.unanswered;
+      const picked = document.createElement('span'); picked.textContent = a ? `Jij koos: ${q.antwoorden[a.pickedIndex]}` : 'Geen antwoord gegeven';
+      const correct = document.createElement('span'); correct.textContent = `${T.correctAnswerLabel} ${q.antwoorden[q.correctIndex]}`;
+      meta.append(badge, picked, correct); info.append(heading, meta);
+      if (q.uitleg) { const note = document.createElement('div'); note.className = 'smallNote'; note.textContent = q.uitleg; info.append(note); }
+      row.appendChild(info); list.appendChild(row);
+    });
   }
+  $('showAllBtn').addEventListener('click', () => buildReview(false));
+  $('showWrongBtn').addEventListener('click', () => buildReview(true));
+  $('toTopBtn').addEventListener('click', scrollTop);
+  $('restartBtn').addEventListener('click', () => {
+    player = null; $('startBtn').disabled = true;
+    [...$('players').children].forEach(el => el.classList.remove('selected'));
+    showView('player');
+  });
+  $('lightbox').addEventListener('click', () => $('lightbox').classList.add('hidden'));
+  $('lightboxClose').addEventListener('click', e => { e.stopPropagation(); $('lightbox').classList.add('hidden'); });
+  $('youImg').addEventListener('click', e => { $('lightboxImg').src = e.target.src; $('lightbox').classList.remove('hidden'); });
+  $('resultPhoto').addEventListener('click', e => { $('lightboxImg').src = e.target.src; $('lightbox').classList.remove('hidden'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lightbox').classList.add('hidden'); });
+  window.addEventListener('beforeunload', e => { if (started) { e.preventDefault(); e.returnValue = ''; } });
 
-  window.speechSynthesis.speak(utterance);
-}
-
-// Zorg dat stemmen correct worden geladen in browsers zoals Chrome/Safari
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    window.speechSynthesis.getVoices();
-  };
-}
-
-// Koppel de knop om de huidige vraag opnieuw voor te lezen
-$("speakBtn").onclick = () => {
-  const q = QUESTIONS[idx];
-  if (q) speakText(q.vraag);
-};
+  renderPlayers();
+})();
