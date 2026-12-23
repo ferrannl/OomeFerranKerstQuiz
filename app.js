@@ -5,11 +5,13 @@
   const T = TEXTS;
   const views = { player: $('playerView'), quiz: $('quizView'), result: $('resultView') };
   const stages = { question: $('questionStage'), confirm: $('confirmStage'), feedback: $('feedbackStage'), code: $('codeStage') };
+  const qScreens = { question: $('questionOnlyScreen'), answers: $('answersOnlyScreen') };
 
   let player = null;
   let questionIndex = 0;
   let answers = [];
   let phase = 'question';
+  let questionSubPhase = 'question';
   let codeInput = '';
   let pendingAnswerIndex = null;
   let codeApproved = false;
@@ -38,6 +40,7 @@
   const showView = name => {
     Object.values(views).forEach(v => v.classList.remove('active'));
     views[name].classList.add('active');
+    views[name].scrollTop = 0;
     scrollTop();
   };
   const showStage = name => {
@@ -45,8 +48,13 @@
     phase = name;
     scrollTop();
   };
+  const showQuestionScreen = sub => {
+    questionSubPhase = sub;
+    qScreens.question.classList.toggle('hidden', sub !== 'question');
+    qScreens.answers.classList.toggle('hidden', sub !== 'answers');
+    scrollTop();
+  };
   const currentQuestion = () => QUESTIONS[questionIndex];
-  const currentAnswer = () => answers[questionIndex];
 
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
@@ -82,7 +90,9 @@
     const q = currentQuestion();
     $('stats').textContent = `Vraag ${questionIndex + 1} / ${QUESTIONS.length}`;
     $('qNr').textContent = `Vraag ${questionIndex + 1}`;
+    $('qNrAnswers').textContent = `Vraag ${questionIndex + 1}`;
     $('qText').textContent = q.vraag;
+
     const img = $('qImg');
     clearTimeout(fadeTimer);
     img.onload = null;
@@ -109,11 +119,12 @@
     $('youImg').src = player.photo;
     $('youName').textContent = player.name;
     showStage('question');
+    showQuestionScreen('question');
     if (player.rules?.speak) speak(q.vraag);
   }
 
   function chooseAnswer(index) {
-    if (phase !== 'question') return;
+    if (phase !== 'question' || questionSubPhase !== 'answers') return;
     pendingAnswerIndex = index;
     $('chosenAnswerText').textContent = currentQuestion().antwoorden[index];
     showStage('confirm');
@@ -149,6 +160,24 @@
       const explanation = document.createElement('p'); explanation.textContent = q.uitleg;
       $('feedbackBody').append(explanationLabel, explanation);
     }
+
+    const showFerranCode = player?.name === 'Ferran' || Boolean(player?.rules?.showCodeAfterQuestion);
+    if (showFerranCode) {
+      const codeBox = document.createElement('div');
+      codeBox.className = 'ferranShareCode';
+      const label = document.createElement('div');
+      label.className = 'ferranShareLabel';
+      label.textContent = '🔑 Code voor de andere spelers:';
+      const value = document.createElement('div');
+      value.className = 'ferranShareValue';
+      value.textContent = String(FERRAN_CODES[questionIndex]);
+      const hint = document.createElement('div');
+      hint.className = 'ferranShareHint';
+      hint.textContent = 'Deel deze code met je medespelers zodat zij verder kunnen.';
+      codeBox.append(label, value, hint);
+      $('feedbackBody').append(codeBox);
+    }
+
     pendingAnswerIndex = null;
     showStage('feedback');
   }
@@ -177,7 +206,6 @@
   function renderCodeDotsOnly() {
     $('codeDots').textContent = codeInput.length === 0 ? '○ ○' : codeInput.length === 1 ? '● ○' : '● ●';
   }
-  // Houd de doorgaan-knop standaard echt uit de layout (CSS button-regels overschrijven soms [hidden]).
   $('nextBtn').style.display = 'none';
 
   function checkCode() {
@@ -208,11 +236,21 @@
     renderQuestion();
   });
   $('speakBtn').addEventListener('click', () => speak(currentQuestion().vraag));
+  $('toAnswersBtn').addEventListener('click', () => {
+    if (phase !== 'question') return;
+    showQuestionScreen('answers');
+  });
+  $('backToQuestionBtn').addEventListener('click', () => {
+    if (phase !== 'question') return;
+    showQuestionScreen('question');
+    if (player?.rules?.speak) speak(currentQuestion().vraag);
+  });
   $('confirmYesBtn').addEventListener('click', confirmAnswer);
   $('confirmNoBtn').addEventListener('click', () => {
     if (phase !== 'confirm') return;
     pendingAnswerIndex = null;
     showStage('question');
+    showQuestionScreen('answers');
   });
   $('showCodeBtn').addEventListener('click', () => {
     codeInput = '';
@@ -226,7 +264,6 @@
     showStage('code');
   });
   $('nextBtn').addEventListener('click', () => {
-    // De knop wordt pas zichtbaar en klikbaar na checkCode() met een juiste code.
     if (phase !== 'code' || !codeApproved) return;
     if (questionIndex < QUESTIONS.length - 1) {
       questionIndex++;
@@ -267,7 +304,7 @@
   }
   $('showAllBtn').addEventListener('click', () => buildReview(false));
   $('showWrongBtn').addEventListener('click', () => buildReview(true));
-  $('toTopBtn').addEventListener('click', scrollTop);
+  $('toTopBtn').addEventListener('click', () => { $('resultView').scrollTop = 0; scrollTop(); });
   $('restartBtn').addEventListener('click', () => {
     player = null; $('startBtn').disabled = true;
     [...$('players').children].forEach(el => el.classList.remove('selected'));

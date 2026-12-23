@@ -45,16 +45,24 @@
         </div>
 
         <div id="questionStage">
-          <div class="grid">
-            <div class="panel qtop">
+          <div class="panel stagePanel qScreen" id="questionOnlyScreen">
+            <div class="qtop">
               <div id="qNr"></div>
               <div id="qText"></div>
-              <button class="btnGhost" id="speakBtn" style="margin-top: 12px; font-size: 16px; padding: 10px 16px;">Hardop voorlezen 🔊</button>
-              <div class="imgwrap"><img id="qImg" alt="" /></div>
+              <button class="btnGhost" id="speakBtn" type="button" style="margin-top: 10px; font-size: 16px; padding: 10px 16px;">Hardop voorlezen 🔊</button>
             </div>
-            <div class="panel">
-              <div id="answers"></div>
+            <div class="imgwrap"><img id="qImg" alt="" /></div>
+            <div class="qScreenActions">
+              <button class="btnPrimary bigBtn" id="toAnswersBtn" type="button">Ga naar antwoorden invoeren →</button>
             </div>
+          </div>
+
+          <div class="panel stagePanel qScreen hidden" id="answersOnlyScreen">
+            <div class="answersTopBar">
+              <div id="qNrAnswers"></div>
+              <button class="btnGhost" id="backToQuestionBtn" type="button" style="font-size: 16px; padding: 10px 16px;">Wat was de vraag ook alweer? ↩</button>
+            </div>
+            <div id="answers"></div>
           </div>
         </div>
 
@@ -67,8 +75,8 @@
             <p>Weet je zeker dat dit jouw antwoord is?</p>
           </div>
           <div class="confirmActions">
-            <button class="btnPrimary bigBtn" id="confirmYesBtn">JA, DIT IS MIJN ANTWOORD</button>
-            <button class="btnGhost bigBtn" id="confirmNoBtn">NEE, IK WIL ANDERS KIEZEN</button>
+            <button class="btnPrimary bigBtn" id="confirmYesBtn" type="button">JA, DIT IS MIJN ANTWOORD</button>
+            <button class="btnGhost bigBtn" id="confirmNoBtn" type="button">NEE, IK WIL ANDERS KIEZEN</button>
           </div>
         </div>
 
@@ -78,7 +86,7 @@
             <div class="feedbackHead" id="feedbackHead"></div>
             <div class="feedbackBody" id="feedbackBody"></div>
           </div>
-          <button class="btnPrimary bigBtn" id="showCodeBtn">FERRAN, WIJ ZIJN KLAAR!</button>
+          <button class="btnPrimary bigBtn" id="showCodeBtn" type="button">FERRAN, WIJ ZIJN KLAAR!</button>
         </div>
 
         <div class="panel stagePanel hidden" id="codeStage">
@@ -91,7 +99,7 @@
             <div class="codeMessage" id="codeMessage" aria-live="polite">Wachten op medespelers</div>
           </div>
           <div class="quizControls">
-            <button class="btnPrimary bigBtn" id="nextBtn" disabled>VOLGENDE VRAAG</button>
+            <button class="btnPrimary bigBtn" id="nextBtn" type="button" disabled>VOLGENDE VRAAG</button>
           </div>
         </div>
       </section>
@@ -116,14 +124,14 @@
             <div class="reviewHeaderRow">
               <div class="subtitle" style="margin:0">Overzicht per vraag</div>
               <div class="reviewActions">
-                <button class="btnGhost" id="showAllBtn">Alles</button>
-                <button class="btnGhost" id="showWrongBtn">Alleen fout</button>
+                <button class="btnGhost" id="showAllBtn" type="button">Alles</button>
+                <button class="btnGhost" id="showWrongBtn" type="button">Alleen fout</button>
               </div>
             </div>
             <div class="reviewList" id="reviewList"></div>
             <div class="endControls">
-              <button class="btnGhost" id="toTopBtn">Naar boven</button>
-              <button class="btnPrimary" id="restartBtn">Opnieuw</button>
+              <button class="btnGhost" id="toTopBtn" type="button">Naar boven</button>
+              <button class="btnPrimary" id="restartBtn" type="button">Opnieuw</button>
             </div>
           </div>
         </div>
@@ -133,7 +141,7 @@
   </div>
 
   <div class="lightbox hidden" id="lightbox" aria-hidden="true">
-    <button class="lightboxClose" id="lightboxClose" aria-label="Sluiten">✕</button>
+    <button class="lightboxClose" id="lightboxClose" type="button" aria-label="Sluiten">✕</button>
     <img id="lightboxImg" alt="" />
   </div>
 
