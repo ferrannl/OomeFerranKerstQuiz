@@ -29,7 +29,7 @@ const IMAGES = {
 };
 
 // Deze instellingen zijn beschikbaar voor spelers. De huidige app gebruikt
-// speak; de overige instellingen zijn alvast behouden voor uitbreidingen.
+// speak en showCodeAfterQuestion; de overige instellingen zijn behouden.
 const DEFAULT_RULES = {
   mustAnswer: true,
   lockSeconds: 3,
@@ -38,7 +38,8 @@ const DEFAULT_RULES = {
   fadeImage: true,
   fadeSeconds: 1.2,
   fadeDelaySeconds: 0,
-  speak: false
+  speak: false,
+  showCodeAfterQuestion: false
 };
 
 const PLAYERS = [
@@ -46,47 +47,205 @@ const PLAYERS = [
   { name: "Luuk",    photo: "luuk.gif",    rules: { speak: true } },
   { name: "Ilonka",  photo: "ilonka.gif" },
   { name: "Carmen",  photo: "carmen.gif" },
-  { name: "Ferran",  photo: "ferran.gif",  rules: { mustAnswer: false, lockSeconds: 0, fadeImage: false } }
+  {
+    name: "Ferran",
+    photo: "ferran.gif",
+    rules: { mustAnswer: false, lockSeconds: 0, fadeImage: false, showCodeAfterQuestion: true }
+  }
 ];
 
 // =====================================================
-// ❓ VRAGEN
+// ❓ VRAGEN (24 vragen met behoud van bestaande media)
 // image: bestandsnaam; laat leeg ("") voor geen afbeelding.
 // correctIndex: 0 = eerste antwoord, 1 = tweede, enzovoort.
 // =====================================================
 const QUESTIONS = [
   {
-    vraag: "Hoe oud is één Oma geworden?",
-    image: "",
-    antwoorden: ["63", "64", "62", "46"],
+    vraag: "Hoe oud is Oome Ferran?",
+    image: "ferran.jpg",
+    antwoorden: ["17", "27", "37", "47"],
+    antwoordImages: [],
     correctIndex: 1,
-    uitleg: "Oma is 64 jaar geworden! 🎂"
+    uitleg: "Oome Ferran is 27 jaar oud."
   },
   {
-    vraag: "Welke sport doet één oma?",
-    image: "",
-    antwoorden: ["Dansen", "Zwemmen", "Fietsen", "Tennis"],
+    vraag: "Hoeveel kroketten heeft Oome Ferran op in zijn leven?",
+    image: "kroket.jpg",
+    antwoorden: ["Meer dan 2", "Meer dan 20", "Meer dan 200", "Meer dan 2000"],
+    antwoordImages: [],
+    correctIndex: 3,
+    uitleg: "Meer dan 2000 kroketten — een echt record!"
+  },
+  {
+    vraag: "Wat is de hoofdstad van Nederland?",
+    image: "amsterdam.jpg",
+    antwoorden: ["Utrecht", "Amsterdam", "Rotterdam", "Den Haag"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Amsterdam is de hoofdstad van Nederland."
+  },
+  {
+    vraag: "Wat hoort het meest bij Kerstmis?",
+    image: "kerstboom.jpg",
+    antwoorden: ["Lichtjes in de boom", "Grasmaaien", "Zonnebrand smeren", "Schaatsen op het strand"],
+    antwoordImages: [],
     correctIndex: 0,
-    uitleg: "Oma houdt van dansen! 💃"
+    uitleg: "Een kerstboom met lichtjes hoort bij de feestdagen."
   },
   {
-    vraag: "Wat voor werk doet oma?",
-    image: "",
-    antwoorden: ["Niets", "Achter de kassa", "Tandartsassistente", "Schoonmaakster"],
-    correctIndex: 2,
-    uitleg: "Oma is tandartsassistente."
+    vraag: "Wat zeg je tegen iemand die jarig is met Kerst?",
+    image: "verjaardag_kerst.jpg",
+    antwoorden: ["Fijne verjaardag en vrolijk kerstfeest", "Gelukkig Pasen", "Prettige vakantie", "Fijne Sinterklaas"],
+    antwoordImages: [],
+    correctIndex: 0,
+    uitleg: "Gefeliciteerd met je verjaardag én fijne kerstdagen!"
   },
   {
-    vraag: "Een hiervan kan niet met één lijn getekend worden. Welke is het?",
+    vraag: "Welke film gaat over een jongen die alleen thuis blijft met Kerst?",
+    image: "home_alone.jpg",
+    antwoorden: ["Elf", "Home Alone", "Cars", "Frozen"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "In Home Alone verdedigt Kevin zijn huis tegen twee boeven."
+  },
+  {
+    vraag: "Welk figuur kun je NIET in één keer tekenen zonder je pen op te tillen?",
     image: "vraag5.png",
     antwoorden: ["A", "B", "C", "D"],
+    antwoordImages: [],
     correctIndex: 2,
-    uitleg: "Probeer maar!"
+    uitleg: "Bij C lukt het niet in één vloeiende lijn."
+  },
+  {
+    vraag: "Welk getal hoort bij de banaan in deze som?",
+    image: "fruit2.jpg",
+    antwoorden: ["5", "6", "7", "8"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "De banaan staat hier voor 7."
+  },
+  {
+    vraag: "Wat is de uitkomst van deze fruitsom?",
+    image: "fruit1.jpg",
+    antwoorden: ["18", "19", "20", "21"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "Samen is dit 20."
+  },
+  {
+    vraag: "Welke kubus krijg je als je dit vouwblad dichtvouwt?",
+    image: "vraag2.png",
+    antwoorden: ["Kubus A", "Kubus B", "Kubus C", "Kubus D"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Kubus B heeft de juiste zijden op de goede plek."
+  },
+  {
+    vraag: "Welk dier rent het allerhardst op het land?",
+    image: "jachtluipaard.jpg",
+    antwoorden: ["Paard", "Jachtluipaard", "Hond", "Kangoeroe"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Een jachtluipaard is het snelste landdier."
+  },
+  {
+    vraag: "Hoeveel seconden zitten er in 1 minuut?",
+    image: "klok_60.jpg",
+    antwoorden: ["30", "60", "90", "100"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "1 minuut is 60 seconden."
+  },
+  {
+    vraag: "Hoe heet de groene broer van Mario?",
+    image: "luigi.jpg",
+    antwoorden: ["Wario", "Luigi", "Toad", "Yoshi"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "De broer van Mario heet Luigi."
+  },
+  {
+    vraag: "Welke kleur krijg je als je rood en geel mengt?",
+    image: "rood_geel_oranje.jpg",
+    antwoorden: ["Paars", "Oranje", "Groen", "Blauw"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Rood en geel samen is oranje."
+  },
+  {
+    vraag: "Wie is het jongste?",
+    image: "jong.jpg",
+    antwoorden: ["Luuk", "Ferran", "Richard", "Kaj"],
+    antwoordImages: [],
+    correctIndex: 0,
+    uitleg: "Luuk is het laatst van ons geboren."
+  },
+  {
+    vraag: "Wie is het langste?",
+    image: "lang.jpg",
+    antwoorden: ["Luuk", "Ferran", "Richard", "Kaj"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Ferran is het langste; Richard is volgens de grap slechts 1,73 m."
+  },
+  {
+    vraag: "Wie is het oudste?",
+    image: "oud.jpg",
+    antwoorden: ["Carmen", "Ilonka", "Richard", "Ferran"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "één oma is als eerste van ons geboren. Lang, lang geleden."
+  },
+  {
+    vraag: "Van wie is dit skateboard?",
+    image: "skateboard.jpg",
+    antwoorden: ["Richard", "Luuk", "Ferran", "Kaj"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "Oome Ferran natuurlijk."
+  },
+  {
+    vraag: "Wie heeft deze kunstwerken gemaakt?",
+    image: "tekening.jpg",
+    antwoorden: ["Richard", "Luuk", "Ferran", "Kaj"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Luuk Van Gogh 👨‍🎨"
+  },
+  {
+    vraag: "Wat is de lievelingskleur van Oome Ferran?",
+    image: "zwart.jpeg",
+    antwoorden: ["Blauw", "Wit", "Zwart", "Rood"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "🖤 dezelfde kleur waar één oma van houdt."
+  },
+  {
+    vraag: "Wie eet het gezondst?",
+    image: "koken2.jpg",
+    antwoorden: ["Kaj", "Richard", "Luuk", "Ilonka"],
+    antwoordImages: [],
+    correctIndex: 3,
+    uitleg: "één oma is al meer dan 6kg afgevallen en past haar broeken niet meer! 👏"
+  },
+  {
+    vraag: "Wat voor een soort boom is een kerstboom?",
+    image: "kerstboom.jpg",
+    antwoorden: ["Spar", "Palmboom", "Eik", "Denneboom"],
+    antwoordImages: [],
+    correctIndex: 0,
+    uitleg: `In Nederland zijn kerstbomen meestal een spar.
+
+Veel verkochte soorten:
+- Fijnspar
+- Nordmann-spar
+- Servische spar`
   },
   {
     vraag: "Wat is de waarde van de banaan?",
     image: "fruit2.jpg",
     antwoorden: ["5", "6", "7", "8"],
+    antwoordImages: [],
     correctIndex: 2,
     uitleg: "Druiven zijn 22. 22 − 15 = 7, dus de banaan is 7."
   },
@@ -94,156 +253,17 @@ const QUESTIONS = [
     vraag: "Wat is het juiste antwoord?",
     image: "fruit1.jpg",
     antwoorden: ["18", "19", "20", "21"],
+    antwoordImages: [],
     correctIndex: 2,
     uitleg: "Uit de sommen volgt: sinaasappel = 9 en ananas = 11. Samen is dat 20."
-  },
-  {
-    vraag: "Als je het bovenste bouwplaat dichtvouwt tot een kubus, welke van de onderstaande kubussen is dan juist?",
-    image: "vraag2.png",
-    antwoorden: ["Kubus A", "Kubus B", "Kubus C", "Kubus D"],
-    correctIndex: 1,
-    uitleg: "Kubus B is de juiste weergave wanneer je het net van de kubus correct dichtvouwt!"
-  },
-  {
-    vraag: "Welk dier staat bekend als de koning van de jungle?",
-    image: "",
-    antwoorden: ["Olifant", "Leeuw", "Tijger", "Giraffe"],
-    correctIndex: 1,
-    uitleg: "De leeuw wordt vaak de koning van de dieren genoemd. 🦁"
-  },
-  {
-    vraag: "Hoeveel poten heeft een insect?",
-    image: "",
-    antwoorden: ["4", "6", "8", "10"],
-    correctIndex: 1,
-    uitleg: "Insecten hebben zes poten. 🐜"
-  },
-  {
-    vraag: "Wat is het grootste landdier ter wereld?",
-    image: "",
-    antwoorden: ["Neushoorn", "Nijlpaard", "Gewone olifant", "Giraf"],
-    correctIndex: 2,
-    uitleg: "De olifant is het grootste dier dat op het land leeft. 🐘"
-  },
-  {
-    vraag: "Welk dier slaapt vaak ondersteboven?",
-    image: "",
-    antwoorden: ["Vleermuis", "Papegaai", "Eekhoorn", "Luiaard"],
-    correctIndex: 0,
-    uitleg: "Vleermuizen hangen ondersteboven aan hun poten. 🦇"
-  },
-  {
-    vraag: "Bij welke sport gebruik je een shuttle?",
-    image: "",
-    antwoorden: ["Tennis", "Badminton", "Squash", "Volleybal"],
-    correctIndex: 1,
-    uitleg: "Bij badminton sla je met een racket een shuttle heen en weer. 🏸"
-  },
-  {
-    vraag: "Wat zijn dit?",
-    image: "takis.jpg",
-    antwoorden: ["Doritos", "Takis", "Cheetos", "Pringles"],
-    correctIndex: 1,
-    uitleg: "Takis zijn pittige snacks. Oome Ferran wil ze al lang proberen."
-  },
-  {
-    vraag: "Wat zijn dit?",
-    image: "knikkers.jpg",
-    antwoorden: ["Kauwgomballen", "IJsballetjes", "Knikkers", "Kralen"],
-    correctIndex: 2,
-    uitleg: "Klassiek speelgoed, (helaas) nooit meer terug in de trend gekomen."
-  },
-  {
-    vraag: "Wat is dit?",
-    image: "fidgetspinner.jpg",
-    antwoorden: ["Slinky", "Voetbal", "Draaiketting", "Fidget spinner"],
-    correctIndex: 3,
-    uitleg: "Fidget spinners waren ineens overal."
-  },
-  {
-    vraag: "Hoeveel nullen heeft een miljoen?",
-    image: "",
-    antwoorden: ["4", "5", "6", "7"],
-    correctIndex: 2,
-    uitleg: "Een miljoen schrijf je als 1.000.000. 🔢"
-  },
-  {
-    vraag: "Wat gebeurt er bij buitenspel?",
-    image: "buitenspel.jpg",
-    antwoorden: ["Vrije trap", "Inworp", "Spel wordt afgefloten", "Penalty"],
-    correctIndex: 2,
-    uitleg: "Bij buitenspel fluit de scheidsrechter het spel af. En wat gebeurt er dan...?"
-  },
-  {
-    vraag: "Welke voetbalclub is dit?",
-    image: "fcutrecht.jpg",
-    antwoorden: ["FC Groningen", "Real Madrid", "FC Utrecht", "FC Barcelona"],
-    correctIndex: 2,
-    uitleg: "Dit is FC UUUUUUUUUUtrecht! 😄"
-  },
-  {
-    vraag: "Wie is dit?",
-    image: "creeper.jpg",
-    antwoorden: ["Mario", "Sonic", "Pikachu", "Creeper"],
-    correctIndex: 3,
-    uitleg: "Dit is een Creeper uit Minecraft. Pas op… 💥 Hij explodeert!"
-  },
-  {
-    vraag: "Hoe heet de sneeuwpop uit Frozen?",
-    image: "",
-    antwoorden: ["Sven", "Kristoff", "Olaf", "Hans"],
-    correctIndex: 2,
-    uitleg: "Olaf droomt ervan om in de zomer te leven. ☃️"
-  },
-  {
-    vraag: "Welke kleur heeft het bekende Nintendo-personage Luigi?",
-    image: "",
-    antwoorden: ["Rood", "Blauw", "Groen", "Geel"],
-    correctIndex: 2,
-    uitleg: "Luigi draagt meestal groen en is de broer van Mario. 🎮"
-  },
-  {
-    vraag: "Wie is dit?",
-    image: "haai.jpg",
-    antwoorden: ["Reagea Shark", "Sharktale", "Tralalero tralala", "Jaws"],
-    correctIndex: 2,
-    uitleg: "Dit is ‘Tralalero tralala’ — ook zo’n bekende meme/AI-afbeelding."
-  },
-  {
-    vraag: "Welke kleur krijg je als je blauw en geel mengt?",
-    image: "",
-    antwoorden: ["Paars", "Groen", "Oranje", "Bruin"],
-    correctIndex: 1,
-    uitleg: "Blauw en geel samen maken groen. 🎨"
-  },
-  {
-    vraag: "In welke film speelde hij?",
-    image: "zac.jpg",
-    antwoorden: ["Harry Potter", "High School Musical", "Gooise Vrouwen", "Camp Rock"],
-    correctIndex: 1,
-    uitleg: "Mama Carmen wil deze films graag kijken. Zac Efron werd mega bekend door High School Musical."
-  },
-  {
-    vraag: "In welke film speelde hij?",
-    image: "david.jpg",
-    antwoorden: ["Dukes of Hazzard", "Flodder", "The Godfather", "SpongeBob SquarePants"],
-    correctIndex: 3,
-    uitleg: "In de eerste SpongeBob-film komt David Hasselhoff (als zichzelf) te hulp."
-  },
-  {
-    vraag: "Wat is de officiële hoofdstad van Nederland?",
-    image: "",
-    antwoorden: ["Rotterdam", "Den Haag", "Utrecht", "Amsterdam"],
-    correctIndex: 3,
-    uitleg: "Amsterdam is de hoofdstad van Nederland, hoewel de regering in Den Haag zit. 🇳🇱"
   }
 ];
 
-// Eén geheime tweecijferige code per vraag (26 vragen = 26 codes).
+// Eén geheime tweecijferige code per vraag (24 vragen = 24 codes).
 const FERRAN_CODES = [
   "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",
   "87", "31", "69", "14", "53", "96", "42", "78", "25", "61",
-  "33", "58", "72", "16", "90", "47"
+  "33", "58", "72", "16"
 ];
 
 // Controleer direct of de code-lijst en vragenlijst even lang zijn.
