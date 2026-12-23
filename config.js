@@ -24,12 +24,12 @@ const TEXTS = {
 };
 
 const IMAGES = {
-  intro: "fam.jpg",
-  result: "xmas.gif"
+  intro: "xmass.jpg",
+  result: "xmass.jpg"
 };
 
 // Deze instellingen zijn beschikbaar voor spelers. De huidige app gebruikt
-// speak en showCodeAfterQuestion; de overige instellingen zijn behouden.
+// speak, showCodeAfterQuestion en skipCodeGate; de overige instellingen zijn behouden.
 const DEFAULT_RULES = {
   mustAnswer: true,
   lockSeconds: 3,
@@ -39,7 +39,8 @@ const DEFAULT_RULES = {
   fadeSeconds: 1.2,
   fadeDelaySeconds: 0,
   speak: false,
-  showCodeAfterQuestion: false
+  showCodeAfterQuestion: false,
+  skipCodeGate: false
 };
 
 const PLAYERS = [
@@ -50,16 +51,27 @@ const PLAYERS = [
   {
     name: "Ferran",
     photo: "ferran.gif",
-    rules: { mustAnswer: false, lockSeconds: 0, fadeImage: false, showCodeAfterQuestion: true }
+    rules: {
+      mustAnswer: false,
+      lockSeconds: 0,
+      fadeImage: false,
+      showCodeAfterQuestion: true,
+      skipCodeGate: true
+    }
   }
 ];
 
 // =====================================================
-// ❓ VRAGEN (24 vragen met behoud van bestaande media)
+// ❓ VRAGEN (17 unieke vragen met behoud van bestaande media)
 // image: bestandsnaam; laat leeg ("") voor geen afbeelding.
 // correctIndex: 0 = eerste antwoord, 1 = tweede, enzovoort.
 // =====================================================
 const QUESTIONS = [
+  { vraag: "Wie is het jongste?", image: "jong.jpg", antwoorden: ["Luuk", "Ferran", "Ilonka", "Kaj"], correctIndex: 0, uitleg: "Luuk is het laatst van ons geboren." },
+  { vraag: "Wie is het langste?", image: "lang.jpg", antwoorden: ["Luuk", "Ferran", "Ilonka", "Kaj"], correctIndex: 1, uitleg: "Ferran is het langste; de rest volgt op gepaste afstand." },
+  { vraag: "Wie is het oudste?", image: "oud.jpg", antwoorden: ["Carmen", "Ilonka", "Ferran", "Kaj"], correctIndex: 1, uitleg: "één oma is als eerste van ons geboren. Lang, lang geleden." },
+  { vraag: "Van wie is dit skateboard?", image: "skateboard.jpg", antwoorden: ["Ilonka", "Luuk", "Ferran", "Kaj"], correctIndex: 2, uitleg: "Oome Ferran natuurlijk." },
+  { vraag: "Wie heeft deze kunstwerken gemaakt?", image: "tekening.jpg", antwoorden: ["Ferran", "Luuk", "Ilonka", "Kaj"], correctIndex: 1, uitleg: "Luuk Van Gogh 👨‍🎨" },
   {
     vraag: "Hoe oud is Oome Ferran?",
     image: "ferran.jpg",
@@ -85,20 +97,12 @@ const QUESTIONS = [
     uitleg: "Amsterdam is de hoofdstad van Nederland."
   },
   {
-    vraag: "Wat hoort het meest bij Kerstmis?",
+    vraag: "Hoe heet een kerstboom ook wel?",
     image: "kerstboom.jpg",
-    antwoorden: ["Lichtjes in de boom", "Grasmaaien", "Zonnebrand smeren", "Schaatsen op het strand"],
+    antwoorden: ["Spar", "Eik", "Dennenboom", "Palmboom"],
     antwoordImages: [],
     correctIndex: 0,
-    uitleg: "Een kerstboom met lichtjes hoort bij de feestdagen."
-  },
-  {
-    vraag: "Wat zeg je tegen iemand die jarig is met Kerst?",
-    image: "verjaardag_kerst.jpg",
-    antwoorden: ["Fijne verjaardag en vrolijk kerstfeest", "Gelukkig Pasen", "Prettige vakantie", "Fijne Sinterklaas"],
-    antwoordImages: [],
-    correctIndex: 0,
-    uitleg: "Gefeliciteerd met je verjaardag én fijne kerstdagen!"
+    uitleg: "In Nederland is een kerstboom meestal een spar (zoals een Nordmann-spar of fijnspar)."
   },
   {
     vraag: "Welke film gaat over een jongen die alleen thuis blijft met Kerst?",
@@ -109,20 +113,12 @@ const QUESTIONS = [
     uitleg: "In Home Alone verdedigt Kevin zijn huis tegen twee boeven."
   },
   {
-    vraag: "Welk figuur kun je NIET in één keer tekenen zonder je pen op te tillen?",
-    image: "vraag5.png",
-    antwoorden: ["A", "B", "C", "D"],
-    antwoordImages: [],
-    correctIndex: 2,
-    uitleg: "Bij C lukt het niet in één vloeiende lijn."
-  },
-  {
     vraag: "Welk getal hoort bij de banaan in deze som?",
     image: "fruit2.jpg",
     antwoorden: ["5", "6", "7", "8"],
     antwoordImages: [],
     correctIndex: 2,
-    uitleg: "De banaan staat hier voor 7."
+    uitleg: "Druiven zijn 22. 22 − 15 = 7, dus de banaan is 7."
   },
   {
     vraag: "Wat is de uitkomst van deze fruitsom?",
@@ -130,7 +126,7 @@ const QUESTIONS = [
     antwoorden: ["18", "19", "20", "21"],
     antwoordImages: [],
     correctIndex: 2,
-    uitleg: "Samen is dit 20."
+    uitleg: "Uit de sommen volgt: sinaasappel = 9 en ananas = 11. Samen is dat 20."
   },
   {
     vraag: "Welke kubus krijg je als je dit vouwblad dichtvouwt?",
@@ -171,99 +167,13 @@ const QUESTIONS = [
     antwoordImages: [],
     correctIndex: 1,
     uitleg: "Rood en geel samen is oranje."
-  },
-  {
-    vraag: "Wie is het jongste?",
-    image: "jong.jpg",
-    antwoorden: ["Luuk", "Ferran", "Richard", "Kaj"],
-    antwoordImages: [],
-    correctIndex: 0,
-    uitleg: "Luuk is het laatst van ons geboren."
-  },
-  {
-    vraag: "Wie is het langste?",
-    image: "lang.jpg",
-    antwoorden: ["Luuk", "Ferran", "Richard", "Kaj"],
-    antwoordImages: [],
-    correctIndex: 1,
-    uitleg: "Ferran is het langste; Richard is volgens de grap slechts 1,73 m."
-  },
-  {
-    vraag: "Wie is het oudste?",
-    image: "oud.jpg",
-    antwoorden: ["Carmen", "Ilonka", "Richard", "Ferran"],
-    antwoordImages: [],
-    correctIndex: 1,
-    uitleg: "één oma is als eerste van ons geboren. Lang, lang geleden."
-  },
-  {
-    vraag: "Van wie is dit skateboard?",
-    image: "skateboard.jpg",
-    antwoorden: ["Richard", "Luuk", "Ferran", "Kaj"],
-    antwoordImages: [],
-    correctIndex: 2,
-    uitleg: "Oome Ferran natuurlijk."
-  },
-  {
-    vraag: "Wie heeft deze kunstwerken gemaakt?",
-    image: "tekening.jpg",
-    antwoorden: ["Richard", "Luuk", "Ferran", "Kaj"],
-    antwoordImages: [],
-    correctIndex: 1,
-    uitleg: "Luuk Van Gogh 👨‍🎨"
-  },
-  {
-    vraag: "Wat is de lievelingskleur van Oome Ferran?",
-    image: "zwart.jpeg",
-    antwoorden: ["Blauw", "Wit", "Zwart", "Rood"],
-    antwoordImages: [],
-    correctIndex: 2,
-    uitleg: "🖤 dezelfde kleur waar één oma van houdt."
-  },
-  {
-    vraag: "Wie eet het gezondst?",
-    image: "koken2.jpg",
-    antwoorden: ["Kaj", "Richard", "Luuk", "Ilonka"],
-    antwoordImages: [],
-    correctIndex: 3,
-    uitleg: "één oma is al meer dan 6kg afgevallen en past haar broeken niet meer! 👏"
-  },
-  {
-    vraag: "Wat voor een soort boom is een kerstboom?",
-    image: "kerstboom.jpg",
-    antwoorden: ["Spar", "Palmboom", "Eik", "Denneboom"],
-    antwoordImages: [],
-    correctIndex: 0,
-    uitleg: `In Nederland zijn kerstbomen meestal een spar.
-
-Veel verkochte soorten:
-- Fijnspar
-- Nordmann-spar
-- Servische spar`
-  },
-  {
-    vraag: "Wat is de waarde van de banaan?",
-    image: "fruit2.jpg",
-    antwoorden: ["5", "6", "7", "8"],
-    antwoordImages: [],
-    correctIndex: 2,
-    uitleg: "Druiven zijn 22. 22 − 15 = 7, dus de banaan is 7."
-  },
-  {
-    vraag: "Wat is het juiste antwoord?",
-    image: "fruit1.jpg",
-    antwoorden: ["18", "19", "20", "21"],
-    antwoordImages: [],
-    correctIndex: 2,
-    uitleg: "Uit de sommen volgt: sinaasappel = 9 en ananas = 11. Samen is dat 20."
   }
 ];
 
-// Eén geheime tweecijferige code per vraag (24 vragen = 24 codes).
+// Eén geheime tweecijferige code per vraag (17 vragen = 17 codes).
 const FERRAN_CODES = [
   "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",
-  "87", "31", "69", "14", "53", "96", "42", "78", "25", "61",
-  "33", "58", "72", "16"
+  "87", "31", "69", "14", "53", "96", "42"
 ];
 
 // Controleer direct of de code-lijst en vragenlijst even lang zijn.

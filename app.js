@@ -4,17 +4,20 @@
   const $ = (id) => document.getElementById(id);
   const T = TEXTS;
   const views = { player: $('playerView'), quiz: $('quizView'), result: $('resultView') };
-  const stages = { question: $('questionStage'), confirm: $('confirmStage'), feedback: $('feedbackStage'), code: $('codeStage') };
-  const qScreens = { question: $('questionOnlyScreen'), answers: $('answersOnlyScreen') };
+  const stages = { question: $('questionStage'), confirm: $('confirmStage'), code: $('codeStage'), feedback: $('feedbackStage') };
+
+  const WAIT_SECONDS_ON_FEEDBACK = 10;
 
   let player = null;
   let questionIndex = 0;
   let answers = [];
   let phase = 'question';
-  let questionSubPhase = 'question';
   let codeInput = '';
   let pendingAnswerIndex = null;
   let codeApproved = false;
+  let feedbackWaitDone = false;
+  let feedbackTimer = null;
+  let feedbackRemaining = 0;
   let started = false;
   let fadeTimer = null;
 
@@ -48,13 +51,137 @@
     phase = name;
     scrollTop();
   };
-  const showQuestionScreen = sub => {
-    questionSubPhase = sub;
-    qScreens.question.classList.toggle('hidden', sub !== 'question');
-    qScreens.answers.classList.toggle('hidden', sub !== 'answers');
-    scrollTop();
-  };
   const currentQuestion = () => QUESTIONS[questionIndex];
+  const isFerranHost = () => player?.name === 'Ferran' || Boolean(player?.rules?.skipCodeGate);
+  const showsFerranShareCode = () => player?.name === 'Ferran' || Boolean(player?.rules?.showCodeAfterQuestion);
+  const canFerranSkip = () => player?.name === 'Ferran' || Boolean(player?.rules?.debugSkip);
+
+  function ensureFerranSkipBar() {
+    const topRow = document.querySelector('.quizTopRow');
+    let bar = $('ferranSkipBar');
+    if (!bar && topRow) {
+      bar = document.createElement('div');
+      bar.id = 'ferranSkipBar';
+      bar.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.id = 'ferranPrevBtn';
+      prevBtn.type = 'button';
+      prevBtn.className = 'btnGhost';
+      prevBtn.textContent = '←';
+      prevBtn.title = 'Vorige vraag (Ferran test)';
+      prevBtn.setAttribute('aria-label', 'Vorige vraag');
+      prevBtn.style.cssText = 'padding:6px 10px;font-size:15px;border-radius:10px;';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.id = 'ferranNextBtn';
+      nextBtn.type = 'button';
+      nextBtn.className = 'btnGhost';
+      nextBtn.textContent = '→';
+      nextBtn.title = 'Volgende vraag overslaan (Ferran test)';
+      nextBtn.setAttribute('aria-label', 'Volgende vraag overslaan');
+      nextBtn.style.cssText = 'padding:6px 10px;font-size:15px;border-radius:10px;';
+
+      prevBtn.addEventListener('click', () => {
+        if (!canFerranSkip() || views.quiz.classList.contains('active') === false) return;
+        clearFeedbackTimer();
+        pendingAnswerIndex = null;
+        questionIndex = Math.max(0, questionIndex - 1);
+        renderQuestion();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (!canFerranSkip() || views.quiz.classList.contains('active') === false) return;
+        clearFeedbackTimer();
+        pendingAnswerIndex = null;
+        if (questionIndex < QUESTIONS.length - 1) {
+          questionIndex++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      bar.append(prevBtn, nextBtn);
+      topRow.insertBefore(bar, $('stats'));
+    }
+
+    if (bar) {
+      const enabled = canFerranSkip();
+      bar.classList.toggle('hidden', !enabled);
+      $('ferranPrevBtn').disabled = questionIndex <= 0;
+      $('ferranNextBtn').textContent = questionIndex < QUESTIONS.length - 1 ? '→' : '⏭';
+    }
+  }
+
+  function clearFeedbackTimer() {
+    if (feedbackTimer !== null) {
+      clearInterval(feedbackTimer);
+      feedbackTimer = null;
+    }
+    const note = $('feedbackWaitNote');
+    if (note) note.remove();
+  }
+
+  function hideNextButton() {
+    const btn = $('nextBtn');
+    btn.hidden = true;
+    btn.style.display = 'none';
+    btn.disabled = true;
+    btn.classList.add('ghosted');
+    btn.style.pointerEvents = 'none';
+    btn.style.opacity = '0';
+  }
+
+  function showNextButton() {
+    const btn = $('nextBtn');
+    btn.textContent = 'BEKIJK UITSLAG →';
+    btn.hidden = false;
+    btn.style.display = 'inline-flex';
+    btn.disabled = false;
+    btn.classList.remove('ghosted');
+    btn.style.pointerEvents = 'auto';
+    btn.style.opacity = '1';
+  }
+
+  function setFeedbackAdvanceButtonVisible(visible) {
+    const btn = $('showCodeBtn');
+    btn.hidden = !visible;
+    btn.style.display = visible ? 'inline-flex' : 'none';
+    btn.disabled = !visible;
+  }
+
+  function startFeedbackCountdown() {
+    clearFeedbackTimer();
+    feedbackWaitDone = false;
+    feedbackRemaining = WAIT_SECONDS_ON_FEEDBACK;
+    setFeedbackAdvanceButtonVisible(false);
+
+    const note = document.createElement('div');
+    note.id = 'feedbackWaitNote';
+    note.className = 'codeMessage';
+    note.setAttribute('aria-live', 'polite');
+    $('feedback').insertAdjacentElement('afterend', note);
+
+    const updateNote = () => {
+      note.textContent = `⏳ Lees even rustig door… nog ${feedbackRemaining} seconden tot de volgende vraag.`;
+    };
+    updateNote();
+
+    feedbackTimer = setInterval(() => {
+      feedbackRemaining -= 1;
+      if (feedbackRemaining <= 0) {
+        clearFeedbackTimer();
+        feedbackWaitDone = true;
+        $('showCodeBtn').textContent = questionIndex < QUESTIONS.length - 1
+          ? 'VOLGENDE VRAAG →'
+          : 'RESULTAAT BEKIJKEN →';
+        setFeedbackAdvanceButtonVisible(true);
+      } else {
+        updateNote();
+      }
+    }, 1000);
+  }
 
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
@@ -87,10 +214,10 @@
   }
 
   function renderQuestion() {
+    clearFeedbackTimer();
     const q = currentQuestion();
     $('stats').textContent = `Vraag ${questionIndex + 1} / ${QUESTIONS.length}`;
     $('qNr').textContent = `Vraag ${questionIndex + 1}`;
-    $('qNrAnswers').textContent = `Vraag ${questionIndex + 1}`;
     $('qText').textContent = q.vraag;
 
     const img = $('qImg');
@@ -105,7 +232,9 @@
       img.onload = () => { fadeTimer = setTimeout(() => { img.style.transition = 'opacity 1.2s linear'; img.style.opacity = '1'; }, 50); };
       img.src = q.image;
       if (img.complete && img.naturalWidth) img.onload();
-    } else img.removeAttribute('src');
+    } else {
+      img.removeAttribute('src');
+    }
 
     $('answers').innerHTML = '';
     q.antwoorden.forEach((answer, i) => {
@@ -118,53 +247,36 @@
     });
     $('youImg').src = player.photo;
     $('youName').textContent = player.name;
+    ensureFerranSkipBar();
     showStage('question');
-    showQuestionScreen('question');
     if (player.rules?.speak) speak(q.vraag);
   }
 
   function chooseAnswer(index) {
-    if (phase !== 'question' || questionSubPhase !== 'answers') return;
+    if (phase !== 'question') return;
     pendingAnswerIndex = index;
     $('chosenAnswerText').textContent = currentQuestion().antwoorden[index];
     showStage('confirm');
   }
 
-  function confirmAnswer() {
-    if (phase !== 'confirm' || pendingAnswerIndex === null) return;
-    const q = currentQuestion();
-    const pickedIndex = pendingAnswerIndex;
-    const correct = pickedIndex === q.correctIndex;
-    answers[questionIndex] = { pickedIndex, correct };
-    [...$('answers').children].forEach((button, i) => {
-      button.disabled = true;
-      if (i === q.correctIndex) button.classList.add('correct');
-      else if (i === pickedIndex) button.classList.add('wrong');
-    });
-    $('feedbackHead').textContent = correct ? T.correct : T.wrong;
-    $('feedbackHead').className = 'feedbackHead ' + (correct ? 'good' : 'bad');
-    const picked = q.antwoorden[pickedIndex];
-    const right = q.antwoorden[q.correctIndex];
-    $('feedbackBody').replaceChildren();
-    const yourLine = document.createElement('p');
-    const yourStrong = document.createElement('b'); yourStrong.textContent = 'Jij zei: ';
-    yourLine.append(yourStrong, document.createTextNode(picked));
-    const correctLine = document.createElement('p');
-    const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
-    correctLine.append(correctStrong, document.createTextNode(right));
-    $('feedbackBody').append(yourLine, correctLine);
-    if (q.uitleg) {
-      const explanationLabel = document.createElement('p');
-      const explanationStrong = document.createElement('b'); explanationStrong.textContent = T.explanationLabel;
-      explanationLabel.appendChild(explanationStrong);
-      const explanation = document.createElement('p'); explanation.textContent = q.uitleg;
-      $('feedbackBody').append(explanationLabel, explanation);
+  function openCodeStage() {
+    clearFeedbackTimer();
+    codeInput = '';
+    codeApproved = false;
+    hideNextButton();
+
+    const gate = $('codeGate');
+    let hostBox = $('ferranHostCodeBox');
+    if (!hostBox) {
+      hostBox = document.createElement('div');
+      hostBox.id = 'ferranHostCodeBox';
+      hostBox.className = 'ferranShareCode';
+      gate.parentNode.insertBefore(hostBox, gate);
     }
 
-    const showFerranCode = player?.name === 'Ferran' || Boolean(player?.rules?.showCodeAfterQuestion);
-    if (showFerranCode) {
-      const codeBox = document.createElement('div');
-      codeBox.className = 'ferranShareCode';
+    if (showsFerranShareCode()) {
+      hostBox.classList.remove('hidden');
+      hostBox.replaceChildren();
       const label = document.createElement('div');
       label.className = 'ferranShareLabel';
       label.textContent = '🔑 Code voor de andere spelers:';
@@ -173,13 +285,86 @@
       value.textContent = String(FERRAN_CODES[questionIndex]);
       const hint = document.createElement('div');
       hint.className = 'ferranShareHint';
-      hint.textContent = 'Deel deze code met je medespelers zodat zij verder kunnen.';
-      codeBox.append(label, value, hint);
-      $('feedbackBody').append(codeBox);
+      hint.textContent = 'Deel deze code met je medespelers. Je hoeft hem zelf niet in te voeren.';
+      hostBox.append(label, value, hint);
+    } else {
+      hostBox.classList.add('hidden');
     }
 
-    pendingAnswerIndex = null;
+    showStage('code');
+
+    if (isFerranHost()) {
+      gate.classList.add('hidden');
+      codeApproved = true;
+      $('codeMessage').textContent = '';
+      showNextButton();
+    } else {
+      gate.classList.remove('hidden');
+      $('codeMessage').textContent = 'Wachten op de geheime code van Ferran…';
+      renderCodePad();
+    }
+  }
+
+  function renderFeedbackStage() {
+    const q = currentQuestion();
+    const record = answers[questionIndex];
+    const pickedIndex = record.pickedIndex;
+    const correct = record.correct;
+    const picked = q.antwoorden[pickedIndex];
+    const right = q.antwoorden[q.correctIndex];
+
+    $('feedbackHead').textContent = correct ? T.correct : T.wrong;
+    $('feedbackHead').className = 'feedbackHead ' + (correct ? 'good' : 'bad');
+
+    $('feedbackBody').replaceChildren();
+
+    const qLine = document.createElement('p');
+    const qStrong = document.createElement('b'); qStrong.textContent = 'De vraag was: ';
+    qLine.append(qStrong, document.createTextNode(q.vraag));
+
+    const yourLine = document.createElement('p');
+    const yourStrong = document.createElement('b'); yourStrong.textContent = 'Jouw antwoord: ';
+    yourLine.append(yourStrong, document.createTextNode(picked));
+
+    const statusLine = document.createElement('p');
+    const statusStrong = document.createElement('b'); statusStrong.textContent = 'Resultaat: ';
+    statusLine.append(statusStrong, document.createTextNode(correct ? 'Goed!' : 'Fout'));
+
+    const correctLine = document.createElement('p');
+    const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
+    correctLine.append(correctStrong, document.createTextNode(right));
+
+    $('feedbackBody').append(qLine, yourLine, statusLine, correctLine);
+
+    if (q.uitleg) {
+      const explanationLabel = document.createElement('p');
+      const explanationStrong = document.createElement('b'); explanationStrong.textContent = T.explanationLabel + ' ';
+      explanationLabel.append(explanationStrong, document.createTextNode(q.uitleg));
+      $('feedbackBody').append(explanationLabel);
+    }
+
     showStage('feedback');
+
+    if (isFerranHost()) {
+      clearFeedbackTimer();
+      feedbackWaitDone = true;
+      $('showCodeBtn').textContent = questionIndex < QUESTIONS.length - 1
+        ? 'VOLGENDE VRAAG →'
+        : 'RESULTAAT BEKIJKEN →';
+      setFeedbackAdvanceButtonVisible(true);
+    } else {
+      startFeedbackCountdown();
+    }
+  }
+
+  function confirmAnswer() {
+    if (phase !== 'confirm' || pendingAnswerIndex === null) return;
+    const q = currentQuestion();
+    const pickedIndex = pendingAnswerIndex;
+    const correct = pickedIndex === q.correctIndex;
+    answers[questionIndex] = { pickedIndex, correct };
+    pendingAnswerIndex = null;
+    openCodeStage();
   }
 
   function renderCodePad() {
@@ -192,7 +377,7 @@
       button.className = 'codeKey' + (typeof value === 'string' ? ' codeUtility' : '');
       button.textContent = value === 'clear' ? 'WIS' : value === 'back' ? '⌫' : String(value);
       button.addEventListener('click', () => {
-        if (phase !== 'code') return;
+        if (phase !== 'code' || codeApproved) return;
         if (value === 'clear') codeInput = '';
         else if (value === 'back') codeInput = codeInput.slice(0, -1);
         else if (codeInput.length < 2) codeInput += String(value);
@@ -206,7 +391,7 @@
   function renderCodeDotsOnly() {
     $('codeDots').textContent = codeInput.length === 0 ? '○ ○' : codeInput.length === 1 ? '● ○' : '● ●';
   }
-  $('nextBtn').style.display = 'none';
+  hideNextButton();
 
   function checkCode() {
     if (codeApproved) return;
@@ -214,12 +399,7 @@
     if (codeInput === expected) {
       codeApproved = true;
       $('codeMessage').textContent = '✅ Code goed! Ferran geeft toestemming.';
-      $('nextBtn').hidden = false;
-      $('nextBtn').style.display = 'inline-flex';
-      $('nextBtn').disabled = false;
-      $('nextBtn').classList.remove('ghosted');
-      $('nextBtn').style.pointerEvents = 'auto';
-      $('nextBtn').style.opacity = '1';
+      showNextButton();
     } else {
       $('codeMessage').textContent = '❌ Helaas! Vraag Ferran nog eens.';
       codeInput = '';
@@ -236,42 +416,28 @@
     renderQuestion();
   });
   $('speakBtn').addEventListener('click', () => speak(currentQuestion().vraag));
-  $('toAnswersBtn').addEventListener('click', () => {
-    if (phase !== 'question') return;
-    showQuestionScreen('answers');
-  });
-  $('backToQuestionBtn').addEventListener('click', () => {
-    if (phase !== 'question') return;
-    showQuestionScreen('question');
-    if (player?.rules?.speak) speak(currentQuestion().vraag);
-  });
   $('confirmYesBtn').addEventListener('click', confirmAnswer);
   $('confirmNoBtn').addEventListener('click', () => {
     if (phase !== 'confirm') return;
     pendingAnswerIndex = null;
     showStage('question');
-    showQuestionScreen('answers');
-  });
-  $('showCodeBtn').addEventListener('click', () => {
-    codeInput = '';
-    codeApproved = false;
-    $('codeMessage').textContent = 'Wachten op de geheime code van Ferran…';
-    $('nextBtn').hidden = true;
-    $('nextBtn').style.display = 'none';
-    $('nextBtn').disabled = true;
-    $('nextBtn').classList.add('ghosted');
-    renderCodePad();
-    showStage('code');
   });
   $('nextBtn').addEventListener('click', () => {
     if (phase !== 'code' || !codeApproved) return;
+    renderFeedbackStage();
+  });
+  $('showCodeBtn').addEventListener('click', () => {
+    if (phase !== 'feedback' || !feedbackWaitDone) return;
     if (questionIndex < QUESTIONS.length - 1) {
       questionIndex++;
       renderQuestion();
-    } else showResult();
+    } else {
+      showResult();
+    }
   });
 
   function showResult() {
+    clearFeedbackTimer();
     started = false;
     const good = answers.filter(a => a?.correct).length;
     const bad = answers.filter(a => a && !a.correct).length;
@@ -306,6 +472,7 @@
   $('showWrongBtn').addEventListener('click', () => buildReview(true));
   $('toTopBtn').addEventListener('click', () => { $('resultView').scrollTop = 0; scrollTop(); });
   $('restartBtn').addEventListener('click', () => {
+    clearFeedbackTimer();
     player = null; $('startBtn').disabled = true;
     [...$('players').children].forEach(el => el.classList.remove('selected'));
     showView('player');

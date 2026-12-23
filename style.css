@@ -59,7 +59,7 @@ body{
 /* VIEWS */
 .view{
   display:none;
-  padding:12px;
+  padding:10px;
   text-align:center;
 }
 .view.active{
@@ -161,15 +161,15 @@ body{
   display:flex;
   align-items:center;
   gap:8px;
-  padding:5px 10px;
+  padding:4px 10px;
   border-radius:14px;
   background: rgba(0,0,0,0.20);
   border:1px solid rgba(255,255,255,0.12);
   width: fit-content;
 }
 .youCard img{
-  width:34px;
-  height:34px;
+  width:30px;
+  height:30px;
   object-fit:cover;
   border-radius:50%;
   border:2px solid rgba(255,255,255,0.30);
@@ -177,9 +177,9 @@ body{
 }
 .youMeta{text-align:left}
 .youLabel{font-size:10px;line-height:1.1;opacity:.85}
-.youName{font-size:14px;line-height:1.15;font-weight:900}
+.youName{font-size:13px;line-height:1.15;font-weight:900}
 
-.stats{font-size:14px;font-weight:700;white-space:nowrap}
+.stats{font-size:13px;font-weight:700;white-space:nowrap}
 
 .panel{
   background:#00000033;
@@ -188,13 +188,44 @@ body{
   min-height:0;
 }
 
-.qtop{text-align:center;flex:0 0 auto}
-#qNr, #qNrAnswers{font-size:13px;line-height:1.1;opacity:.85;font-weight:700}
+/* ÉÉN SCHERM: VRAAG -> FOTO -> 2x2 ANTWOORDEN */
+.qBoard{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.qHeader{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  text-align:left;
+}
+.qHeaderMain{
+  min-width:0;
+  flex:1 1 auto;
+}
+#qNr{
+  font-size:11px;
+  line-height:1.1;
+  opacity:.85;
+  font-weight:700;
+}
 #qText{
-  font-size:clamp(17px,4.4vw,26px);
+  font-size:clamp(15px,3.8vw,24px);
   line-height:1.15;
-  margin:4px 0 6px;
+  margin:2px 0 0;
   font-family:Georgia,"Times New Roman",serif;
+}
+#speakBtn{
+  flex:0 0 auto;
+  font-size:16px;
+  padding:8px 12px;
+  border-radius:12px;
 }
 
 .imgwrap{
@@ -215,27 +246,29 @@ body{
   border-radius:14px;
 }
 
-/* ANSWERS */
+/* 2x2 ANTWOORDEN */
 #answers{
+  flex:0 0 auto;
   display:grid;
-  grid-template-rows:repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:repeat(2, minmax(54px, 1fr));
   gap:8px;
-  flex:1 1 auto;
   min-height:0;
 }
 .answerBtn{
-  font-size:clamp(16px,4vw,22px);
-  padding:8px 12px;
-  border-radius:16px;
+  font-size:clamp(14px,3.5vw,20px);
+  padding:8px 10px;
+  border-radius:14px;
   cursor:pointer;
-  text-align:left;
+  text-align:center;
   background: rgba(255,255,255,.08);
   color: var(--text);
   border: 1px solid rgba(255,255,255,.14);
   display:flex;
   align-items:center;
-  min-height:0;
-  line-height:1.2;
+  justify-content:center;
+  line-height:1.15;
+  word-break:break-word;
 }
 .answerBtn:hover{transform:translateY(-1px)}
 .answerBtn:disabled{
@@ -493,8 +526,7 @@ button:focus-visible,.player:focus-visible{outline:3px solid var(--accent2);outl
 .codeKey.codeUtility{font-size:13px;background:rgba(255,255,255,.08)}
 .codeMessage{min-height:20px;margin-top:6px;font-weight:800;font-size:13px}
 
-/* Quiz stages: full-viewport zonder scrollen */
-#quizView #questionStage,
+/* Quiz stages */
 #quizView .stagePanel{
   flex:1 1 auto;
   min-height:0;
@@ -504,31 +536,6 @@ button:focus-visible,.player:focus-visible{outline:3px solid var(--accent2);outl
   max-width:none;
 }
 .stageEmoji{font-size:clamp(24px,6vw,44px);margin:0 0 4px;line-height:1;flex:0 0 auto}
-.qScreen{
-  flex:1 1 auto;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:8px;
-}
-.qScreenActions{
-  flex:0 0 auto;
-  display:flex;
-  justify-content:center;
-}
-.qScreenActions .bigBtn{
-  width:100%;
-  max-width:520px;
-}
-.answersTopBar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap;
-  flex:0 0 auto;
-}
 
 #codeStage #nextBtn { display: none; width: 100%; max-width: 410px; margin: 6px auto 0; }
 #codeStage #nextBtn:not(:disabled) { opacity: 1 !important; pointer-events: auto !important; cursor: pointer; }
@@ -546,6 +553,7 @@ button:focus-visible,.player:focus-visible{outline:3px solid var(--accent2);outl
   .wrap{padding:6px}
   .view{padding:8px}
   .panel{padding:8px;border-radius:14px}
+  #answers{grid-template-rows:repeat(2, minmax(46px, 1fr))}
   .codeGate{padding:8px}
   .codeKey{min-height:38px;font-size:18px}
   .stageEmoji{display:none}

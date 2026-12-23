@@ -1,16 +1,19 @@
-OOME FERRAN KERSTQUIZ
+OOME FERRAN KERSTQUIZ — BESTANDEN
 
-Uitpakken en openen:
-1. Pak alle bestanden uit in één map.
-2. Laat de bestaande afbeeldingen (fam.jpg, xmas.gif, kaj.gif, luuk.gif, ilonka.gif, carmen.gif en ferran.gif) in dezelfde map staan.
-3. Open index.html in een moderne browser.
+In deze map staan de vier websitebestanden:
+- index.html
+- style.css
+- config.js
+- app.js
 
-Nieuwe bediening:
-- Vraag, afbeelding en antwoordopties staan samen op één scherm.
-- Na een antwoord verschijnt een apart uitslagscherm.
-- Met de knop 'FERRAN, WIJ ZIJN KLAAR!' ga je naar een apart code-scherm.
-- De kinderen voeren daar de tweecijferige code in met het ingebouwde cijferpaneel.
-- Na de juiste code wordt 'VOLGENDE VRAAG' actief.
-- Er is niet meer nodig om omlaag te scrollen om de code te vinden.
+Zet deze vier bestanden samen in één map. Zet ook de afbeeldingen/GIFs hieronder in diezelfde map; de bestandsnamen moeten exact overeenkomen:
 
-Bewaar Ferran_geheim_codebriefje.txt apart en buiten zicht van de kinderen.
+fam.jpg, xmas.gif, kaj.gif, luuk.gif, ilonka.gif, carmen.gif, ferran.gif,
+vraag5.png, fruit2.jpg, fruit1.jpg, vraag2.png, takis.jpg, knikkers.jpg,
+fidgetspinner.jpg, buitenspel.jpg, fcutrecht.jpg, creeper.jpg, haai.jpg, zac.jpg, david.jpg
+
+Open daarna index.html in een moderne browser. Voor lokaal gebruik werkt dit meestal direct.
+
+Let op: de afbeeldingen zelf zijn niet opgenomen in deze ZIP, omdat ze niet als losse bestanden bij de huidige upload aanwezig waren. De quiz verwijst er wel naar. Als een afbeelding ontbreekt, blijft de rest van de quiz werken, maar die afbeelding wordt niet getoond.
+
+De geheime-codelijst bevat 26 codes, één per vraag.

@@ -44,32 +44,26 @@
           <div class="stats" id="stats"></div>
         </div>
 
-        <div id="questionStage">
-          <div class="panel stagePanel qScreen" id="questionOnlyScreen">
-            <div class="qtop">
+        <div id="questionStage" class="panel qBoard">
+          <div class="qHeader">
+            <div class="qHeaderMain">
               <div id="qNr"></div>
               <div id="qText"></div>
-              <button class="btnGhost" id="speakBtn" type="button" style="margin-top: 10px; font-size: 16px; padding: 10px 16px;">Hardop voorlezen 🔊</button>
             </div>
-            <div class="imgwrap"><img id="qImg" alt="" /></div>
-            <div class="qScreenActions">
-              <button class="btnPrimary bigBtn" id="toAnswersBtn" type="button">Ga naar antwoorden invoeren →</button>
-            </div>
+            <button class="btnGhost" id="speakBtn" type="button" aria-label="Hardop voorlezen">🔊</button>
           </div>
 
-          <div class="panel stagePanel qScreen hidden" id="answersOnlyScreen">
-            <div class="answersTopBar">
-              <div id="qNrAnswers"></div>
-              <button class="btnGhost" id="backToQuestionBtn" type="button" style="font-size: 16px; padding: 10px 16px;">Wat was de vraag ook alweer? ↩</button>
-            </div>
-            <div id="answers"></div>
+          <div class="imgwrap">
+            <img id="qImg" alt="" />
           </div>
+
+          <div id="answers"></div>
         </div>
 
         <div class="panel stagePanel hidden" id="confirmStage">
           <div class="stageEmoji">🤔</div>
           <div class="feedbackHead">Even controleren!</div>
-          <div class="feedbackBody" style="margin:18px auto;max-width:620px">
+          <div class="feedbackBody" style="margin:10px auto;max-width:620px">
             <p>Je hebt gekozen voor:</p>
             <p id="chosenAnswerText" class="chosenAnswerText"></p>
             <p>Weet je zeker dat dit jouw antwoord is?</p>
