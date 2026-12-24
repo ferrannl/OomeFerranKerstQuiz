@@ -62,7 +62,7 @@ const PLAYERS = [
 ];
 
 // =====================================================
-// ❓ VRAGEN (17 unieke vragen met behoud van bestaande media)
+// ❓ VRAGEN (21 unieke vragen met behoud van bestaande media)
 // image: bestandsnaam; laat leeg ("") voor geen afbeelding.
 // correctIndex: 0 = eerste antwoord, 1 = tweede, enzovoort.
 // =====================================================
@@ -71,7 +71,7 @@ const QUESTIONS = [
   { vraag: "Wie is het langste?", image: "lang.jpg", antwoorden: ["Luuk", "Ferran", "Ilonka", "Kaj"], correctIndex: 1, uitleg: "Ferran is het langste; de rest volgt op gepaste afstand." },
   { vraag: "Wie is het oudste?", image: "oud.jpg", antwoorden: ["Carmen", "Ilonka", "Ferran", "Kaj"], correctIndex: 1, uitleg: "één oma is als eerste van ons geboren. Lang, lang geleden." },
   { vraag: "Van wie is dit skateboard?", image: "skateboard.jpg", antwoorden: ["Ilonka", "Luuk", "Ferran", "Kaj"], correctIndex: 2, uitleg: "Oome Ferran natuurlijk." },
-  { vraag: "Wie heeft deze kunstwerken gemaakt?", image: "tekening.jpg", antwoorden: ["Ferran", "Luuk", "Ilonka", "Kaj"], correctIndex: 1, uitleg: "Luuk Van Gogh 👨‍🎨" },
+  { vraag: "Wie heeft dit getekent?", image: "tekening.jpg", antwoorden: ["Ferran", "Luuk", "Ilonka", "Kaj"], correctIndex: 1, uitleg: "Luuk Van Gogh 👨‍🎨" },
   {
     vraag: "Hoe oud is Oome Ferran?",
     image: "ferran.jpg",
@@ -91,15 +91,15 @@ const QUESTIONS = [
   {
     vraag: "Wat is de hoofdstad van Nederland?",
     image: "amsterdam.jpg",
-    antwoorden: ["Utrecht", "Amsterdam", "Rotterdam", "Den Haag"],
+    antwoorden: ["Alkmaar", "Haarlem", "Amsterdam", "Den Haag"],
     antwoordImages: [],
-    correctIndex: 1,
+    correctIndex: 2,
     uitleg: "Amsterdam is de hoofdstad van Nederland."
   },
   {
     vraag: "Hoe heet een kerstboom ook wel?",
     image: "kerstboom.jpg",
-    antwoorden: ["Spar", "Eik", "Dennenboom", "Palmboom"],
+    antwoorden: ["Spar", "Eik", "Cipres", "Palmboom"],
     antwoordImages: [],
     correctIndex: 0,
     uitleg: "In Nederland is een kerstboom meestal een spar (zoals een Nordmann-spar of fijnspar)."
@@ -167,13 +167,54 @@ const QUESTIONS = [
     antwoordImages: [],
     correctIndex: 1,
     uitleg: "Rood en geel samen is oranje."
+  },
+  {
+    vraag: "Waar zijn we nu?",
+    image: "amsterdam.jpg",
+    antwoorden: ["Brabant", "Noord-Holland", "Overijssel", "Utrecht"],
+    antwoordImages: [],
+    correctIndex: 3,
+    uitleg: "We zijn nu in Utrecht."
+  },
+  {
+    vraag: "Wat is dit?",
+    image: "starbucks.jpg",
+    antwoorden: ["Burger King", "Starbucks", "McDonald's", "Tankstation"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Dit is het logo van Starbucks."
+  },
+  {
+    vraag: "Wat is dit?",
+    image: "mcdonalds.jpg",
+    antwoorden: ["Burger King", "Starbucks", "McDonald's", "Tankstation"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "Dit is het logo van McDonald's."
+  },
+  {
+    vraag: "Wat is dit?",
+    image: "vogelbekdier.jpg",
+    antwoorden: ["Krokodil", "Bever", "Vogelbekdier", "Otter"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "Een vogelbekdier heeft een snavel en legt eieren."
+  },
+  {
+    vraag: "Wie is het snelste?",
+    image: "chars2.jpg",
+    antwoorden: ["Mario", "Pikachu", "Sonic", "Luigi"],
+    antwoordImages: [],
+    correctIndex: 2,
+    uitleg: "Sonic is supersnel!"
   }
 ];
 
-// Eén geheime tweecijferige code per vraag (17 vragen = 17 codes).
+// Eén geheime tweecijferige code per vraag (22 vragen = 22 codes).
 const FERRAN_CODES = [
   "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",
-  "87", "31", "69", "14", "53", "96", "42"
+  "87", "31", "69", "14", "53", "96", "42", "75", "18", "60",
+  "83", "29"
 ];
 
 // Controleer direct of de code-lijst en vragenlijst even lang zijn.
