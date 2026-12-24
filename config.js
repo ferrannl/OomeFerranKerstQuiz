@@ -237,7 +237,7 @@ const QUESTIONS = [
   {
     vraag: "Hoeveel seconden zitten er in 1 minuut?",
     image: "klok_60.jpg",
-    antwoorden: ["30", "60", "90", "100"],
+    antwoorden: ["10", "60", "12", "100"],
     antwoordImages: [],
     correctIndex: 1,
     uitleg: "1 minuut is 60 seconden."
@@ -253,7 +253,7 @@ const QUESTIONS = [
   {
     vraag: "Wat moet op het vraagteken komen te staan?",
     image: "rekensom2.jpg",
-    antwoorden: ["3", "5", "8", "15"],
+    antwoorden: ["3", "13", "12", "15"],
     antwoordImages: [],
     correctIndex: 3,
     uitleg: "Het juiste antwoord is 15!"
