@@ -187,7 +187,7 @@ const QUESTIONS = [
   {
     vraag: "Wat is dit?",
     image: "mcdonalds.jpg",
-    antwoorden: ["Burger King", "Starbucks", "McDonald's", "Tankstation"],
+    antwoorden: ["Burger King", "Starbucks", "McDonald's", "Tankstation eten"],
     antwoordImages: [],
     correctIndex: 2,
     uitleg: "Dit is het logo van McDonald's."
