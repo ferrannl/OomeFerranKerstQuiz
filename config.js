@@ -20,7 +20,13 @@ const TEXTS = {
   explanationLabel: "Wist je dat?",
   unanswered: "Niet beantwoord",
   scoreTitle: "🎄 Oome Ferran Kerstquiz — Score",
-  resultLine: "{name}, je had {good} goed en {bad} fout. Fijne kerst! 🎅"
+  resultLine: "{name}, je had {good} goed en {bad} fout. Fijne kerst! 🎅",
+  startCodeTitle: "Wacht op Ferran om te starten!",
+  startCodeNote: "Voer de startcode in om samen met vraag 1 te beginnen.",
+  startCodeWaiting: "Wachten op de startcode van Ferran…",
+  startCodeHostLabel: "🔑 Startcode voor de andere spelers:",
+  startCodeHostHint: "Deel deze code zodat iedereen tegelijk bij vraag 1 begint.",
+  startCodeBtn: "START VRAAG 1 →"
 };
 
 const IMAGES = {
@@ -156,6 +162,7 @@ const QUESTIONS = [
     vraag: "Waar zijn we nu?",
     image: "amsterdam.jpg",
     antwoorden: ["Brabant", "Noord-Holland", "Overijssel", "Utrecht"],
+    antwoordImages: [],
     correctIndex: 3,
     uitleg: "We zijn nu in Utrecht."
   },
@@ -316,6 +323,7 @@ const QUESTIONS = [
     vraag: "Wat is dit?",
     image: "mcdonalds.jpg",
     antwoorden: ["Burger King", "Starbucks", "McDonald's", "Tankstation"],
+    antwoordImages: [],
     correctIndex: 2,
     uitleg: "Dit is het logo van McDonald's."
   },
@@ -323,6 +331,7 @@ const QUESTIONS = [
     vraag: "Wie is het snelste?",
     image: "chars2.jpg",
     antwoorden: ["Mario", "Pikachu", "Sonic", "Luigi"],
+    antwoordImages: [],
     correctIndex: 2,
     uitleg: "Sonic is supersnel!"
   }
@@ -330,10 +339,11 @@ const QUESTIONS = [
 ];
 
 // =====================================================
-// 🔐 GEHEIME FERRAN-CODES
-// Eén geheime tweecijferige code per vraag.
-// 29 vragen = 29 codes.
+// 🔐 STARTCODE & GEHEIME FERRAN-CODES
+// Tweecijferige startcode vóór vraag 1 + één code per vraag.
 // =====================================================
+
+const START_CODE = "12";
 
 const FERRAN_CODES = [
   "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",

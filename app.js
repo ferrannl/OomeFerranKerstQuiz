@@ -13,6 +13,7 @@
   let questionIndex = 0;
   let answers = [];
   let phase = 'question';
+  let codeMode = 'question'; // 'start' | 'question'
   let codeInput = '';
   let pendingAnswerIndex = null;
   let codeApproved = false;
@@ -152,9 +153,9 @@
     btn.style.opacity = '0';
   }
 
-  function showNextButton() {
+  function showNextButton(label = 'BEKIJK UITSLAG →') {
     const btn = $('nextBtn');
-    btn.textContent = 'BEKIJK UITSLAG →';
+    btn.textContent = label;
     btn.hidden = false;
     btn.style.display = 'inline-flex';
     btn.disabled = false;
@@ -284,12 +285,7 @@
     showStage('confirm');
   }
 
-  function openCodeStage() {
-    clearTimers();
-    codeInput = '';
-    codeApproved = false;
-    hideNextButton();
-
+  function setupHostCodeBox(labelText, codeValue, hintText) {
     const gate = $('codeGate');
     let hostBox = $('ferranHostCodeBox');
     if (!hostBox) {
@@ -304,17 +300,40 @@
       hostBox.replaceChildren();
       const label = document.createElement('div');
       label.className = 'ferranShareLabel';
-      label.textContent = '🔑 Code voor de andere spelers:';
+      label.textContent = labelText;
       const value = document.createElement('div');
       value.className = 'ferranShareValue';
-      value.textContent = String(FERRAN_CODES[questionIndex]);
+      value.textContent = String(codeValue);
       const hint = document.createElement('div');
       hint.className = 'ferranShareHint';
-      hint.textContent = 'Deel deze code met je medespelers. Je hoeft hem zelf niet in te voeren.';
+      hint.textContent = hintText;
       hostBox.append(label, value, hint);
     } else {
       hostBox.classList.add('hidden');
     }
+  }
+
+  function openStartCodeStage() {
+    clearTimers();
+    codeMode = 'start';
+    codeInput = '';
+    codeApproved = false;
+    hideNextButton();
+
+    $('youImg').src = player.photo;
+    $('youName').textContent = player.name;
+    $('stats').textContent = `Start • Vraag 1 / ${QUESTIONS.length}`;
+    ensureFerranSkipBar();
+
+    const gate = $('codeGate');
+    gate.querySelector('.codeGateTitle').textContent = T.startCodeTitle;
+    gate.querySelector('.codeGateNote').textContent = T.startCodeNote;
+
+    setupHostCodeBox(
+      T.startCodeHostLabel,
+      START_CODE,
+      T.startCodeHostHint
+    );
 
     showStage('code');
 
@@ -322,7 +341,38 @@
       gate.classList.add('hidden');
       codeApproved = true;
       $('codeMessage').textContent = '';
-      showNextButton();
+      showNextButton(T.startCodeBtn);
+    } else {
+      gate.classList.remove('hidden');
+      $('codeMessage').textContent = T.startCodeWaiting;
+      renderCodePad();
+    }
+  }
+
+  function openCodeStage() {
+    clearTimers();
+    codeMode = 'question';
+    codeInput = '';
+    codeApproved = false;
+    hideNextButton();
+
+    const gate = $('codeGate');
+    gate.querySelector('.codeGateTitle').textContent = 'Vraag Ferran om de code!';
+    gate.querySelector('.codeGateNote').textContent = 'Voer de code in.';
+
+    setupHostCodeBox(
+      '🔑 Code voor de andere spelers:',
+      FERRAN_CODES[questionIndex],
+      'Deel deze code met je medespelers. Je hoeft hem zelf niet in te voeren.'
+    );
+
+    showStage('code');
+
+    if (isFerranHost()) {
+      gate.classList.add('hidden');
+      codeApproved = true;
+      $('codeMessage').textContent = '';
+      showNextButton('BEKIJK UITSLAG →');
     } else {
       gate.classList.remove('hidden');
       $('codeMessage').textContent = 'Wachten op de geheime code van Ferran…';
@@ -330,7 +380,7 @@
     }
   }
 
-function renderFeedbackStage() {
+  function renderFeedbackStage() {
     clearCodeAdvanceTimer();
     const q = currentQuestion();
     const record = answers[questionIndex];
@@ -413,16 +463,26 @@ function renderFeedbackStage() {
 
   function checkCode() {
     if (codeApproved) return;
-    const expected = String(FERRAN_CODES[questionIndex]);
+    const expected = codeMode === 'start'
+      ? String(START_CODE)
+      : String(FERRAN_CODES[questionIndex]);
+
     if (codeInput === expected) {
       codeApproved = true;
       hideNextButton();
-      $('codeMessage').textContent = '✅ Code goed! Even geduld…';
+      $('codeMessage').textContent = codeMode === 'start'
+        ? '✅ Startcode goed! Vraag 1 opent…'
+        : '✅ Code goed! Even geduld…';
       clearCodeAdvanceTimer();
       codeAdvanceTimer = setTimeout(() => {
         codeAdvanceTimer = null;
         if (phase !== 'code' || !codeApproved) return;
-        renderFeedbackStage();
+        if (codeMode === 'start') {
+          codeMode = 'question';
+          renderQuestion();
+        } else {
+          renderFeedbackStage();
+        }
       }, CODE_AUTO_ADVANCE_MS);
     } else {
       $('codeMessage').textContent = '❌ Helaas! Vraag Ferran nog eens.';
@@ -437,7 +497,7 @@ function renderFeedbackStage() {
     answers = Array(QUESTIONS.length).fill(null);
     started = true;
     showView('quiz');
-    renderQuestion();
+    openStartCodeStage();
   });
   $('speakBtn').addEventListener('click', () => speakQuestionAndAnswers(currentQuestion()));
   $('confirmYesBtn').addEventListener('click', confirmAnswer);
@@ -448,7 +508,12 @@ function renderFeedbackStage() {
   });
   $('nextBtn').addEventListener('click', () => {
     if (phase !== 'code' || !codeApproved) return;
-    renderFeedbackStage();
+    if (codeMode === 'start') {
+      codeMode = 'question';
+      renderQuestion();
+    } else {
+      renderFeedbackStage();
+    }
   });
   $('showCodeBtn').addEventListener('click', () => {
     if (phase !== 'feedback' || !feedbackWaitDone) return;
