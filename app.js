@@ -7,6 +7,7 @@
   const stages = { question: $('questionStage'), confirm: $('confirmStage'), code: $('codeStage'), feedback: $('feedbackStage') };
 
   const WAIT_SECONDS_ON_FEEDBACK = 10;
+  const CODE_AUTO_ADVANCE_MS = 450;
 
   let player = null;
   let questionIndex = 0;
@@ -15,6 +16,7 @@
   let codeInput = '';
   let pendingAnswerIndex = null;
   let codeApproved = false;
+  let codeAdvanceTimer = null;
   let feedbackWaitDone = false;
   let feedbackTimer = null;
   let feedbackRemaining = 0;
@@ -89,7 +91,7 @@
 
       prevBtn.addEventListener('click', () => {
         if (!canFerranSkip() || views.quiz.classList.contains('active') === false) return;
-        clearFeedbackTimer();
+        clearTimers();
         pendingAnswerIndex = null;
         questionIndex = Math.max(0, questionIndex - 1);
         renderQuestion();
@@ -97,7 +99,7 @@
 
       nextBtn.addEventListener('click', () => {
         if (!canFerranSkip() || views.quiz.classList.contains('active') === false) return;
-        clearFeedbackTimer();
+        clearTimers();
         pendingAnswerIndex = null;
         if (questionIndex < QUESTIONS.length - 1) {
           questionIndex++;
@@ -119,6 +121,13 @@
     }
   }
 
+  function clearCodeAdvanceTimer() {
+    if (codeAdvanceTimer !== null) {
+      clearTimeout(codeAdvanceTimer);
+      codeAdvanceTimer = null;
+    }
+  }
+
   function clearFeedbackTimer() {
     if (feedbackTimer !== null) {
       clearInterval(feedbackTimer);
@@ -126,6 +135,11 @@
     }
     const note = $('feedbackWaitNote');
     if (note) note.remove();
+  }
+
+  function clearTimers() {
+    clearCodeAdvanceTimer();
+    clearFeedbackTimer();
   }
 
   function hideNextButton() {
@@ -199,7 +213,7 @@
     window.speechSynthesis.speak(utterance);
   }
 
-function speakQuestionAndAnswers(q) {
+  function speakQuestionAndAnswers(q) {
     const answersText = (q.antwoorden || []).join('. ');
     const fullText = answersText ? `${q.vraag}. ${answersText}` : q.vraag;
     speak(fullText);
@@ -225,7 +239,7 @@ function speakQuestionAndAnswers(q) {
   }
 
   function renderQuestion() {
-    clearFeedbackTimer();
+    clearTimers();
     const q = currentQuestion();
     $('stats').textContent = `Vraag ${questionIndex + 1} / ${QUESTIONS.length}`;
     $('qNr').textContent = `Vraag ${questionIndex + 1}`;
@@ -271,7 +285,7 @@ function speakQuestionAndAnswers(q) {
   }
 
   function openCodeStage() {
-    clearFeedbackTimer();
+    clearTimers();
     codeInput = '';
     codeApproved = false;
     hideNextButton();
@@ -316,7 +330,8 @@ function speakQuestionAndAnswers(q) {
     }
   }
 
-  function renderFeedbackStage() {
+function renderFeedbackStage() {
+    clearCodeAdvanceTimer();
     const q = currentQuestion();
     const record = answers[questionIndex];
     const pickedIndex = record.pickedIndex;
@@ -337,21 +352,13 @@ function speakQuestionAndAnswers(q) {
     const yourStrong = document.createElement('b'); yourStrong.textContent = 'Jouw antwoord: ';
     yourLine.append(yourStrong, document.createTextNode(picked));
 
-    const statusLine = document.createElement('p');
-    const statusStrong = document.createElement('b'); statusStrong.textContent = 'Resultaat: ';
-    statusLine.append(statusStrong, document.createTextNode(correct ? 'Goed!' : 'Fout'));
+    $('feedbackBody').append(qLine, yourLine);
 
-    const correctLine = document.createElement('p');
-    const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
-    correctLine.append(correctStrong, document.createTextNode(right));
-
-    $('feedbackBody').append(qLine, yourLine, statusLine, correctLine);
-
-    if (q.uitleg) {
-      const explanationLabel = document.createElement('p');
-      const explanationStrong = document.createElement('b'); explanationStrong.textContent = T.explanationLabel + ' ';
-      explanationLabel.append(explanationStrong, document.createTextNode(q.uitleg));
-      $('feedbackBody').append(explanationLabel);
+    if (!correct) {
+      const correctLine = document.createElement('p');
+      const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
+      correctLine.append(correctStrong, document.createTextNode(right));
+      $('feedbackBody').append(correctLine);
     }
 
     showStage('feedback');
@@ -409,8 +416,14 @@ function speakQuestionAndAnswers(q) {
     const expected = String(FERRAN_CODES[questionIndex]);
     if (codeInput === expected) {
       codeApproved = true;
-      $('codeMessage').textContent = '✅ Code goed! Ferran geeft toestemming.';
-      showNextButton();
+      hideNextButton();
+      $('codeMessage').textContent = '✅ Code goed! Even geduld…';
+      clearCodeAdvanceTimer();
+      codeAdvanceTimer = setTimeout(() => {
+        codeAdvanceTimer = null;
+        if (phase !== 'code' || !codeApproved) return;
+        renderFeedbackStage();
+      }, CODE_AUTO_ADVANCE_MS);
     } else {
       $('codeMessage').textContent = '❌ Helaas! Vraag Ferran nog eens.';
       codeInput = '';
@@ -448,7 +461,7 @@ function speakQuestionAndAnswers(q) {
   });
 
   function showResult() {
-    clearFeedbackTimer();
+    clearTimers();
     started = false;
     const good = answers.filter(a => a?.correct).length;
     const bad = answers.filter(a => a && !a.correct).length;
@@ -483,7 +496,7 @@ function speakQuestionAndAnswers(q) {
   $('showWrongBtn').addEventListener('click', () => buildReview(true));
   $('toTopBtn').addEventListener('click', () => { $('resultView').scrollTop = 0; scrollTop(); });
   $('restartBtn').addEventListener('click', () => {
-    clearFeedbackTimer();
+    clearTimers();
     player = null; $('startBtn').disabled = true;
     [...$('players').children].forEach(el => el.classList.remove('selected'));
     showView('player');
