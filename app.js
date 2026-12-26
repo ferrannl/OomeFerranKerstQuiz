@@ -406,9 +406,16 @@
 
     if (!correct) {
       const correctLine = document.createElement('p');
-      const correctStrong = document.createElement('b'); correctStrong.textContent = 'Het juiste antwoord is: ';
+      const correctStrong = document.createElement('b'); correctStrong.textContent = `${T.correctAnswerLabel} `;
       correctLine.append(correctStrong, document.createTextNode(right));
       $('feedbackBody').append(correctLine);
+    }
+
+    if (q.uitleg) {
+      const explainLine = document.createElement('p');
+      const explainStrong = document.createElement('b'); explainStrong.textContent = `${T.explanationLabel} `;
+      explainLine.append(explainStrong, document.createTextNode(q.uitleg));
+      $('feedbackBody').append(explainLine);
     }
 
     showStage('feedback');
