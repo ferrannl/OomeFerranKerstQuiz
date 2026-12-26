@@ -75,7 +75,7 @@ const PLAYERS = [
 
 // =====================================================
 // ❓ VRAGEN
-// 29 vragen, gesorteerd per categorie.
+// 30 vragen, gesorteerd per categorie.
 // image: bestandsnaam; laat leeg ("") voor geen afbeelding.
 // correctIndex: 0 = eerste antwoord, 1 = tweede, enzovoort.
 // =====================================================
@@ -216,6 +216,14 @@ const QUESTIONS = [
     correctIndex: 3,
     uitleg: "Een kameleon kan zijn huidskleur veranderen."
   },
+  {
+    vraag: "Welke hond is dit?",
+    image: "bordercollie.jpg",
+    antwoorden: ["Duitse herder", "Bordercollie", "Chihuahua", "Australische herder"],
+    antwoordImages: [],
+    correctIndex: 1,
+    uitleg: "Dit is een bordercollie, een van de slimste hondenrassen ter wereld."
+  },
 
   // ===================================================
   // ⚽ CATEGORIE 5: SPORT
@@ -348,7 +356,7 @@ const START_CODE = "12";
 const FERRAN_CODES = [
   "27", "84", "19", "63", "45", "92", "38", "71", "56", "24",
   "87", "31", "69", "14", "53", "96", "42", "75", "18", "60",
-  "83", "29", "51", "73", "36", "94", "12", "68", "25"
+  "83", "29", "51", "73", "36", "94", "12", "68", "25", "41"
 ];
 
 // =====================================================
