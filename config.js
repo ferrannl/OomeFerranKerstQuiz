@@ -218,7 +218,7 @@ const QUESTIONS = [
   },
   {
     vraag: "Welke hond is dit?",
-    image: "bordercollie.jpg",
+    image: "hond.jpg",
     antwoorden: ["Duitse herder", "Bordercollie", "Chihuahua", "Australische herder"],
     antwoordImages: [],
     correctIndex: 1,
